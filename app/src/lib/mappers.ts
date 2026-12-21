@@ -21,6 +21,12 @@ import {
   SelectionSide,
   TournamentPlayer,
 } from '../types/wager';
+import {
+  deriveShortTeamName,
+  deriveTeamAbbr,
+} from '../utils/teamNames';
+
+export { deriveShortTeamName, deriveTeamAbbr };
 
 export const ALL_LEAGUES: League[] = [
   'NBA',
@@ -84,25 +90,10 @@ export function formatStartTimeLabel(iso: string): string {
   });
 }
 
-export function deriveShortTeamName(fullName: string): string {
-  const trimmed = (fullName || '').trim();
-  if (!trimmed) return 'TBD';
-  const parts = trimmed.split(/\s+/);
-  return parts.length > 1 ? parts[parts.length - 1] : trimmed;
-}
-
 export function deriveTeamCity(fullName: string): string {
   const trimmed = (fullName || '').trim();
   const parts = trimmed.split(/\s+/);
   return parts.length > 1 ? parts.slice(0, -1).join(' ') : trimmed;
-}
-
-export function deriveTeamAbbr(fullName: string, providedAbbr?: string | null): string {
-  if (providedAbbr && providedAbbr.trim().length > 0) {
-    return providedAbbr.trim().toUpperCase().slice(0, 4);
-  }
-  const short = deriveShortTeamName(fullName);
-  return short.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 3) || 'TBD';
 }
 
 export function deriveInitials(name: string): string {
@@ -165,8 +156,9 @@ export function mapAppGameRowToGame(row: DbAppGamesBoardRow): Game {
     status = 'LIVE';
   }
 
-  const awayAbbr = deriveTeamAbbr(row.away_team, row.away_team_abbr);
-  const homeAbbr = deriveTeamAbbr(row.home_team, row.home_team_abbr);
+  const league = normalizeLeague(row.league);
+  const awayAbbr = deriveTeamAbbr(row.away_team, row.away_team_abbr, league);
+  const homeAbbr = deriveTeamAbbr(row.home_team, row.home_team_abbr, league);
 
   const hasScore =
     row.away_score !== null &&
@@ -192,7 +184,7 @@ export function mapAppGameRowToGame(row: DbAppGamesBoardRow): Game {
 
   return {
     id: row.event_id,
-    league: normalizeLeague(row.league),
+    league,
     startsAt: row.starts_at,
     startTimeLabel:
       status === 'LIVE'
@@ -207,14 +199,14 @@ export function mapAppGameRowToGame(row: DbAppGamesBoardRow): Game {
     rawStatus,
     isLocked,
     away: {
-      name: deriveShortTeamName(row.away_team),
+      name: deriveShortTeamName(row.away_team, league),
       city: deriveTeamCity(row.away_team),
       abbr: awayAbbr,
       record: '',
       fullName: row.away_team,
     },
     home: {
-      name: deriveShortTeamName(row.home_team),
+      name: deriveShortTeamName(row.home_team, league),
       city: deriveTeamCity(row.home_team),
       abbr: homeAbbr,
       record: '',
@@ -323,16 +315,17 @@ export function mapFeedEventToLiveFeedEntry(
   isUserJustPlaced = false
 ): LiveFeedEntry {
   const market = fromDbMarketType(row.market_type);
-  const awayShort = deriveShortTeamName(row.away_team);
-  const homeShort = deriveShortTeamName(row.home_team);
-  const awayAbbr = deriveTeamAbbr(row.away_team);
-  const homeAbbr = deriveTeamAbbr(row.home_team);
+  const league = normalizeLeague(row.league);
+  const awayShort = deriveShortTeamName(row.away_team, league);
+  const homeShort = deriveShortTeamName(row.home_team, league);
+  const awayAbbr = deriveTeamAbbr(row.away_team, null, league);
+  const homeAbbr = deriveTeamAbbr(row.home_team, null, league);
 
   return {
     id: String(row.id),
     gameId: row.event_id,
     gameShort: `${awayAbbr} @ ${homeAbbr}`,
-    league: normalizeLeague(row.league),
+    league,
     sideLabel: formatSelectionLabel(market, row.side, row.line, awayShort, homeShort),
     market,
     odds: row.american_odds,
@@ -405,10 +398,11 @@ export function mapLeaderboardRows(
 
 export function mapRevealedPickToPlacedPick(row: DbRevealedPickRow): PlacedPick {
   const market = fromDbMarketType(row.market_type);
-  const awayShort = deriveShortTeamName(row.away_team);
-  const homeShort = deriveShortTeamName(row.home_team);
-  const awayAbbr = deriveTeamAbbr(row.away_team);
-  const homeAbbr = deriveTeamAbbr(row.home_team);
+  const league = normalizeLeague(row.league);
+  const awayShort = deriveShortTeamName(row.away_team, league);
+  const homeShort = deriveShortTeamName(row.home_team, league);
+  const awayAbbr = deriveTeamAbbr(row.away_team, null, league);
+  const homeAbbr = deriveTeamAbbr(row.home_team, null, league);
 
   const totalPayout =
     row.payout_chips !== null && row.payout_chips !== undefined
@@ -425,7 +419,7 @@ export function mapRevealedPickToPlacedPick(row: DbRevealedPickRow): PlacedPick 
     playerId: row.entry_id,
     playerHandle: row.display_name,
     gameId: row.event_id,
-    league: normalizeLeague(row.league),
+    league,
     matchupLabel: `${awayAbbr} @ ${homeAbbr}`,
     market,
     side: row.side,

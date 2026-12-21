@@ -75,161 +75,163 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
   const pastStats = useMemo(() => {
     const totalPayout = pastResults.reduce((sum, r) => sum + r.userPayout, 0);
     const cashes = pastResults.filter((r) => r.userPayout > 0).length;
+    const rankedPast = pastResults.filter((r) => r.userRank > 0);
     const avgRank =
-      pastResults.length > 0
+      rankedPast.length > 0
         ? (
-            pastResults.reduce((sum, r) => sum + r.userRank, 0) /
-            pastResults.length
+            rankedPast.reduce((sum, r) => sum + r.userRank, 0) /
+            rankedPast.length
           ).toFixed(1)
         : '--';
-    return { totalPayout, cashes, avgRank };
+    const bestRank =
+      rankedPast.length > 0
+        ? `#${Math.min(...rankedPast.map((r) => r.userRank))}`
+        : '--';
+    return { totalPayout, cashes, avgRank, bestRank };
   }, [pastResults]);
 
   return (
-    <section aria-label="Tournament Leaderboard" className="space-y-3.5">
-      {/* Live Field vs Past Results Sub-Tab Switcher */}
+    <section aria-label="Tournament leaderboard" className="space-y-4">
+      {/* Live Field vs Past Results Segmented Switcher */}
       <div
         role="tablist"
         aria-label="Standings view"
-        className="grid grid-cols-2 gap-1 p-1 bg-[#131E33] border border-[#1E2E4A] rounded-xl"
+        className="grid grid-cols-2 gap-1 p-1 bg-[#0C1322] border border-[#1C2A44] rounded-xl"
       >
         <button
           type="button"
           role="tab"
           aria-selected={viewMode === 'LIVE'}
           onClick={() => setViewMode('LIVE')}
-          className={`min-h-[36px] px-3 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+          className={`min-h-[38px] px-3 text-[13px] font-semibold rounded-lg transition-[background-color,color] duration-150 ease-snappy whitespace-nowrap ${
             viewMode === 'LIVE'
-              ? 'bg-[#D4AF37] text-[#0A1120] font-bold'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-[#DFB94E] text-[#070B14] font-bold'
+              : 'text-[#A7B6CC] hover:text-[#F4F7FB]'
           }`}
         >
-          Live Field ({leaderboard.length})
+          Live field ({leaderboard.length})
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={viewMode === 'PAST'}
           onClick={() => setViewMode('PAST')}
-          className={`min-h-[36px] px-3 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+          className={`min-h-[38px] px-3 text-[13px] font-semibold rounded-lg transition-[background-color,color] duration-150 ease-snappy whitespace-nowrap ${
             viewMode === 'PAST'
-              ? 'bg-[#D4AF37] text-[#0A1120] font-bold'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-[#DFB94E] text-[#070B14] font-bold'
+              : 'text-[#A7B6CC] hover:text-[#F4F7FB]'
           }`}
         >
-          Past Results ({pastResults.length})
+          Past results ({pastResults.length})
         </button>
       </div>
 
       {viewMode === 'PAST' ? (
-        <div className="space-y-3.5">
-          {/* Lifetime / Historical Summary Strip */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl p-2.5">
-              <div className="text-[10px] font-mono text-slate-400">Slates</div>
-              <div className="mt-0.5 font-mono text-lg font-extrabold text-white tabular-nums leading-tight">
+        <div className="space-y-4">
+          {/* Unified Historical Summary Strip */}
+          <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl overflow-hidden grid grid-cols-3 divide-x divide-[#1C2A44] surface-elevated">
+            <div className="p-3">
+              <div className="text-[12px] text-[#8093B0]">Slates</div>
+              <div className="mt-1 font-mono text-[18px] font-bold text-[#F4F7FB] tabular-nums leading-tight">
                 {pastResults.length}
               </div>
-              <div className="text-[10px] font-mono text-slate-400 tabular-nums">
-                {pastStats.cashes} cashed
+              <div className="text-[12px] font-mono text-[#A7B6CC] tabular-nums">
+                {isFreeToPlay ? 'Completed' : `${pastStats.cashes} cashed`}
               </div>
             </div>
 
-            <div className="bg-[#131E33] border border-[#22C55E]/35 rounded-xl p-2.5">
-              <div className="text-[10px] font-mono text-slate-400">
-                {isFreeToPlay ? 'Best Finish' : 'Total Won'}
+            <div className="p-3">
+              <div className="text-[12px] text-[#8093B0]">
+                {isFreeToPlay ? 'Best finish' : 'Total won'}
               </div>
-              <div className="mt-0.5 font-mono text-lg font-extrabold text-[#22C55E] tabular-nums leading-tight">
-                {isFreeToPlay
-                  ? pastResults.length > 0
-                    ? `#${Math.min(...pastResults.map((r) => r.userRank))}`
-                    : '--'
-                  : formatUsd(pastStats.totalPayout)}
+              <div className="mt-1 font-mono text-[18px] font-bold text-[#22C55E] tabular-nums leading-tight">
+                {isFreeToPlay ? pastStats.bestRank : formatUsd(pastStats.totalPayout)}
               </div>
-              <div className="text-[10px] font-mono text-emerald-300/80 tabular-nums">
-                {isFreeToPlay ? 'Free-to-Play' : `Top ${PAID_SPOTS} paid`}
+              <div className="text-[12px] font-mono text-emerald-300/85 tabular-nums truncate">
+                {isFreeToPlay ? 'Free-to-play' : `Top ${PAID_SPOTS} paid`}
               </div>
             </div>
 
-            <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl p-2.5">
-              <div className="text-[10px] font-mono text-slate-400">Avg Finish</div>
-              <div className="mt-0.5 font-mono text-lg font-extrabold text-[#D4AF37] tabular-nums leading-tight">
-                #{pastStats.avgRank}
+            <div className="p-3">
+              <div className="text-[12px] text-[#8093B0]">Avg finish</div>
+              <div className="mt-1 font-mono text-[18px] font-bold text-[#DFB94E] tabular-nums leading-tight">
+                {pastStats.avgRank === '--' ? '--' : `#${pastStats.avgRank}`}
               </div>
-              <div className="text-[10px] font-mono text-slate-400 tabular-nums">
-                of 15 field
+              <div className="text-[12px] font-mono text-[#A7B6CC] tabular-nums">
+                All slates
               </div>
             </div>
           </div>
 
           {/* Expandable Past Contest Cards */}
           {pastResults.length === 0 ? (
-            <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl p-8 text-center space-y-2">
-              <p className="text-sm font-medium text-slate-200">No past contests yet</p>
-              <p className="text-xs text-slate-400">
-                Settled daily slates will appear here automatically.
+            <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl p-8 text-center space-y-2 surface-elevated">
+              <p className="text-[15px] font-semibold text-[#F4F7FB]">No past contests yet</p>
+              <p className="text-[13px] text-[#A7B6CC]">
+                Settled daily slates appear here automatically.
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {pastResults.map((contest) => {
                 const isExpanded = expandedPastId === contest.id;
-                const cashed = contest.userPayout > 0;
+                const isPastFree = contest.entryFeeCents === 0;
+                const cashed = !isPastFree && contest.userPayout > 0;
                 const netFromStart = contest.userFinalStack - STARTING_STACK;
 
                 return (
                   <div
                     key={contest.id}
-                    className={`bg-[#131E33] border rounded-xl overflow-hidden ${
-                      cashed ? 'border-[#22C55E]/35' : 'border-[#1E2E4A]'
+                    className={`bg-[#111B2E] border rounded-2xl overflow-hidden surface-elevated ${
+                      cashed ? 'border-[#22C55E]/40' : 'border-[#1C2A44]'
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => setExpandedPastId(isExpanded ? null : contest.id)}
                       aria-expanded={isExpanded}
-                      className="w-full p-3.5 text-left hover:bg-white/[0.02] transition-colors space-y-2"
+                      className="w-full p-4 text-left hover:bg-white/[0.025] transition-[background-color] duration-150 ease-snappy space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400">
-                            <Calendar className="w-3 h-3 text-[#38BDF8]" aria-hidden="true" />
+                          <div className="flex items-center gap-1.5 text-[12px] font-mono text-[#A7B6CC]">
+                            <Calendar className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
                             <span>{contest.dateLabel}</span>
-                            <span aria-hidden="true">·</span>
+                            <span className="text-[#314569]" aria-hidden="true">·</span>
                             <span>{contest.totalPlayers} entries</span>
-                            <span aria-hidden="true">·</span>
+                            <span className="text-[#314569]" aria-hidden="true">·</span>
                             <span>
-                              {contest.entryFeeCents > 0
+                              {!isPastFree
                                 ? `${formatUsd(contest.prizePool)} pool`
-                                : 'Free-to-Play'}
+                                : 'Free-to-play'}
                             </span>
                           </div>
-                          <div className="font-display text-base font-bold text-white leading-tight mt-0.5 truncate">
+                          <div className="text-[16px] font-bold tracking-[-0.015em] text-[#F4F7FB] leading-tight mt-1 truncate">
                             {contest.title}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-2 shrink-0">
                           <div className="text-right font-mono tabular-nums">
                             <div
-                              className={`text-sm font-extrabold leading-tight ${
+                              className={`text-[14px] font-bold leading-tight ${
                                 cashed || contest.userRank === 1
                                   ? 'text-[#22C55E]'
-                                  : 'text-slate-300'
+                                  : 'text-[#F4F7FB]'
                               }`}
                             >
-                              {contest.entryFeeCents > 0
+                              {!isPastFree
                                 ? cashed
                                   ? formatUsd(contest.userPayout)
                                   : '$0'
                                 : formatShortChips(contest.userFinalStack)}
                             </div>
-                            <div className="text-[10px] text-[#D4AF37] font-semibold">
-                              #{contest.userRank} finish
+                            <div className="text-[12px] text-[#DFB94E] font-semibold">
+                              {contest.userRank > 0 ? `#${contest.userRank} finish` : 'Did not enter'}
                             </div>
                           </div>
                           <ChevronDown
-                            className={`w-4 h-4 text-slate-400 transition-transform ${
+                            className={`w-4 h-4 text-[#8093B0] transition-[transform] duration-[180ms] ease-snappy ${
                               isExpanded ? 'rotate-180' : ''
                             }`}
                             aria-hidden="true"
@@ -237,17 +239,17 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] font-mono tabular-nums pt-1 border-t border-[#1E2E4A]/70">
-                        <span className="text-slate-300">
-                          Stack <strong className="text-white">{formatChips(contest.userFinalStack)}</strong>{' '}
-                          <span className={netFromStart >= 0 ? 'text-[#22C55E]' : 'text-rose-400'}>
+                      <div className="flex items-center justify-between text-[12px] font-mono tabular-nums pt-2 border-t border-[#1C2A44]/85">
+                        <span className="text-[#A7B6CC]">
+                          Stack <strong className="text-[#F4F7FB]">{formatChips(contest.userFinalStack)}</strong>{' '}
+                          <span className={netFromStart >= 0 ? 'text-[#22C55E]' : 'text-[#F87171]'}>
                             ({formatSignedChips(netFromStart)})
                           </span>
                         </span>
-                        <span className="text-slate-400">
+                        <span className="text-[#A7B6CC]">
                           {contest.userRecord}
                           {contest.userBurnedChips > 0 && (
-                            <span className="ml-1.5 text-rose-400 font-semibold">
+                            <span className="ml-1.5 text-[#F87171] font-semibold">
                               -{formatShortChips(contest.userBurnedChips)} burn
                             </span>
                           )}
@@ -256,65 +258,67 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                     </button>
 
                     {isExpanded && (
-                      <div className="px-3.5 pb-3 pt-2 bg-[#0A1120] border-t border-[#1E2E4A]/70 space-y-1.5">
-                        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 uppercase tracking-wide pb-0.5">
-                          <span>Final Standings</span>
-                          <span>Stack · Payout</span>
+                      <div className="px-4 pb-3.5 pt-2.5 bg-[#09101E] border-t border-[#1C2A44] space-y-2">
+                        <div className="flex items-center justify-between text-[12px] font-medium text-[#8093B0]">
+                          <span>Final standings</span>
+                          <span>{isPastFree ? 'Final stack' : 'Stack · Payout'}</span>
                         </div>
-                        {contest.topStandings.map((row) => (
-                          <div
-                            key={`${contest.id}-${row.rank}-${row.handle}`}
-                            className={`px-2.5 py-2 rounded-lg border flex items-center justify-between gap-2 text-xs ${
-                              row.isHuman
-                                ? 'bg-[#D4AF37]/10 border-[#D4AF37]/45'
-                                : 'bg-[#131E33] border-[#1E2E4A]'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="w-5 font-mono text-[11px] font-bold text-slate-400 text-center shrink-0">
-                                {row.rank === 1 ? (
-                                  <Crown className="w-3.5 h-3.5 text-[#D4AF37] mx-auto" aria-label="1st place" />
-                                ) : (
-                                  `#${row.rank}`
+                        <div className="divide-y divide-[#1C2A44]/80 border border-[#1C2A44] rounded-xl overflow-hidden bg-[#111B2E]">
+                          {contest.topStandings.map((row) => (
+                            <div
+                              key={`${contest.id}-${row.rank}-${row.handle}`}
+                              className={`px-3 py-2.5 flex items-center justify-between gap-2 text-[13px] ${
+                                row.isHuman ? 'bg-[#DFB94E]/10' : ''
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="w-6 font-mono text-[12px] font-bold text-[#A7B6CC] text-center shrink-0">
+                                  {row.rank === 1 ? (
+                                    <Crown className="w-4 h-4 text-[#DFB94E] mx-auto" aria-label="1st place" />
+                                  ) : (
+                                    `#${row.rank}`
+                                  )}
+                                </span>
+                                <div
+                                  className="w-7 h-7 rounded-lg flex items-center justify-center font-mono text-[11px] font-bold text-[#070B14] shrink-0"
+                                  style={{ backgroundColor: row.accentColor }}
+                                >
+                                  {row.initials}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="font-semibold text-[#F4F7FB] truncate">
+                                    {row.handle}{' '}
+                                    {row.isHuman && (
+                                      <span className="text-[11px] font-mono text-[#DFB94E]">(You)</span>
+                                    )}
+                                  </div>
+                                  <div className="text-[12px] font-mono text-[#8093B0]">
+                                    {row.record}
+                                    {row.burnedChips > 0 && (
+                                      <span className="ml-1.5 text-[#F87171]">
+                                        -{formatShortChips(row.burnedChips)} burn
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="text-right font-mono tabular-nums shrink-0">
+                                <div className="text-[13px] font-bold text-[#F4F7FB]">
+                                  {formatChips(row.finalStack)}
+                                </div>
+                                {!isPastFree && (
+                                  <div
+                                    className={`text-[12px] font-semibold ${
+                                      row.payoutAmount > 0 ? 'text-[#22C55E]' : 'text-[#6B7E9E]'
+                                    }`}
+                                  >
+                                    {row.payoutAmount > 0 ? formatUsd(row.payoutAmount) : '--'}
+                                  </div>
                                 )}
-                              </span>
-                              <div
-                                className="w-6 h-6 rounded-md flex items-center justify-center font-mono text-[9px] font-bold text-[#0A1120] shrink-0"
-                                style={{ backgroundColor: row.accentColor }}
-                              >
-                                {row.initials}
-                              </div>
-                              <div className="min-w-0">
-                                <div className="font-semibold text-white truncate">
-                                  {row.handle}{' '}
-                                  {row.isHuman && (
-                                    <span className="text-[10px] font-mono text-[#D4AF37]">(You)</span>
-                                  )}
-                                </div>
-                                <div className="text-[10px] font-mono text-slate-400">
-                                  {row.record}
-                                  {row.burnedChips > 0 && (
-                                    <span className="ml-1 text-rose-400">
-                                      -{formatShortChips(row.burnedChips)} burn
-                                    </span>
-                                  )}
-                                </div>
                               </div>
                             </div>
-                            <div className="text-right font-mono tabular-nums shrink-0">
-                              <div className="text-xs font-bold text-white">
-                                {formatChips(row.finalStack)}
-                              </div>
-                              <div
-                                className={`text-[10px] font-semibold ${
-                                  row.payoutAmount > 0 ? 'text-[#22C55E]' : 'text-slate-500'
-                                }`}
-                              >
-                                {row.payoutAmount > 0 ? formatUsd(row.payoutAmount) : '--'}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -328,39 +332,39 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           {/* Post-Slate Final Recap Banner */}
           {isSettled ? (
             <div
-              className={`rounded-2xl p-4 border space-y-3 ${
+              className={`rounded-2xl p-4 sm:p-5 border space-y-3.5 surface-elevated ${
                 userRow.inTheMoney
-                  ? 'bg-[#131E33] border-[#22C55E]/50'
-                  : 'bg-[#131E33] border-[#243656]'
+                  ? 'bg-[#111B2E] border-[#22C55E]/45'
+                  : 'bg-[#111B2E] border-[#2A3E63]'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="space-y-0.5 min-w-0">
-                  <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[#D4AF37]">
-                    <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Final Slate Recap</span>
-                  </div>
-                  <h2 className="font-display text-2xl font-bold text-white leading-tight">
-                    #{userRow.rank} Finish{' '}
-                    <span className="text-sm font-mono font-normal text-slate-400">
+                <div className="space-y-1 min-w-0">
+                  <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-[#F4F7FB] leading-tight">
+                    #{userRow.rank} finish{' '}
+                    <span className="text-[14px] font-mono font-medium text-[#A7B6CC]">
                       of {leaderboard.length}
                     </span>
                   </h2>
+                  <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#DFB94E]">
+                    <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Final slate recap</span>
+                  </div>
                 </div>
 
                 <div
-                  className={`px-3 py-1.5 rounded-xl border text-right shrink-0 ${
-                    userRow.inTheMoney
-                      ? 'bg-[#22C55E]/15 border-[#22C55E]/40'
-                      : 'bg-[#0D1628] border-[#1E2E4A]'
+                  className={`px-3 py-2 rounded-xl border text-right shrink-0 ${
+                    isFreeToPlay || userRow.inTheMoney
+                      ? 'bg-[#22C55E]/14 border-[#22C55E]/40'
+                      : 'bg-[#09101E] border-[#1C2A44]'
                   }`}
                 >
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-slate-400">
-                    {isFreeToPlay ? 'Final Stack' : 'Payout'}
+                  <div className="text-[12px] text-[#A7B6CC]">
+                    {isFreeToPlay ? 'Final stack' : 'Payout'}
                   </div>
                   <div
-                    className={`font-mono text-base font-extrabold tabular-nums leading-tight ${
-                      isFreeToPlay || userRow.inTheMoney ? 'text-[#22C55E]' : 'text-slate-400'
+                    className={`font-mono text-[16px] font-bold tabular-nums leading-tight ${
+                      isFreeToPlay || userRow.inTheMoney ? 'text-[#22C55E]' : 'text-[#A7B6CC]'
                     }`}
                   >
                     {isFreeToPlay
@@ -372,33 +376,33 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 font-mono tabular-nums text-xs pt-2 border-t border-[#1E2E4A]">
+              <div className="grid grid-cols-3 gap-2 font-mono tabular-nums text-[13px] pt-3 border-t border-[#1C2A44]">
                 <div>
-                  <div className="text-[10px] text-slate-400">Net Stack</div>
+                  <div className="font-sans text-[12px] text-[#8093B0]">Net stack</div>
                   <div
                     className={`font-bold ${
                       userNetFromStart > 0
                         ? 'text-[#22C55E]'
                         : userNetFromStart < 0
-                        ? 'text-rose-400'
-                        : 'text-white'
+                        ? 'text-[#F87171]'
+                        : 'text-[#F4F7FB]'
                     }`}
                   >
                     {formatSignedChips(userNetFromStart)}
                   </div>
                 </div>
                 <div className="text-center">
-                  <div className="text-[10px] text-slate-400">Record</div>
-                  <div className="font-bold text-white">
+                  <div className="font-sans text-[12px] text-[#8093B0]">Record</div>
+                  <div className="font-bold text-[#F4F7FB]">
                     {userRow.player.wins}-{userRow.player.losses}
                     {userRow.player.pushes > 0 ? `-${userRow.player.pushes}` : ''}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] text-slate-400">Burned</div>
+                  <div className="font-sans text-[12px] text-[#8093B0]">Burned</div>
                   <div
                     className={`font-bold ${
-                      userRow.player.burnedChips > 0 ? 'text-rose-400' : 'text-[#22C55E]'
+                      userRow.player.burnedChips > 0 ? 'text-[#F87171]' : 'text-[#22C55E]'
                     }`}
                   >
                     {userRow.player.burnedChips > 0
@@ -412,111 +416,109 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 <button
                   type="button"
                   onClick={onResetDemo}
-                  className="w-full min-h-[40px] rounded-xl bg-[#0D1628] border border-[#243656] hover:border-[#D4AF37]/50 text-slate-200 hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                  className="w-full min-h-[42px] rounded-xl bg-[#09101E] border border-[#2A3E63] hover:border-[#DFB94E]/50 text-[#D8E2F0] hover:text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-[border-color,color] duration-150 ease-snappy"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Play Fresh 20K Slate</span>
+                  <span>Play fresh 20K slate</span>
                 </button>
               )}
             </div>
           ) : (
-            /* Live Your Standings & Sweat Summary Strip */
-            <div className="grid grid-cols-3 gap-2">
-              <div className="bg-[#131E33] border border-[#D4AF37]/35 rounded-xl p-2.5">
-                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+            /* Live Unified Standings Summary Strip */
+            <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl overflow-hidden grid grid-cols-3 divide-x divide-[#1C2A44] surface-elevated">
+              <div className="p-3">
+                <div className="flex items-center justify-between text-[12px] text-[#8093B0]">
                   <span>Rank</span>
                   {userRow.rankDelta > 0 ? (
-                    <span className="text-[#22C55E] font-bold">▲{userRow.rankDelta}</span>
+                    <span className="font-mono text-[#22C55E] font-bold">+{userRow.rankDelta}</span>
                   ) : userRow.rankDelta < 0 ? (
-                    <span className="text-rose-400 font-bold">▼{Math.abs(userRow.rankDelta)}</span>
+                    <span className="font-mono text-[#F87171] font-bold">{userRow.rankDelta}</span>
                   ) : null}
                 </div>
-                <div className="mt-0.5 font-display text-xl font-bold text-[#D4AF37] tabular-nums leading-tight">
+                <div className="mt-1 font-mono text-[20px] font-bold text-[#DFB94E] tabular-nums leading-tight">
                   #{userRow.rank}
-                  <span className="text-[11px] font-mono font-normal text-slate-400">
+                  <span className="text-[12px] font-medium text-[#8093B0]">
                     /{leaderboard.length}
                   </span>
                 </div>
-                <div className="text-[10px] font-mono text-slate-400 tabular-nums truncate">
+                <div className="text-[12px] font-mono text-[#A7B6CC] tabular-nums truncate">
                   {isFreeToPlay
-                    ? 'Free-to-Play'
+                    ? 'Free-to-play'
                     : userRow.inTheMoney
                     ? `${formatUsd(userRow.payoutAmount)} proj`
                     : `-${formatShortChips(userRow.gapToBubble)} ITM`}
                 </div>
               </div>
 
-              <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl p-2.5">
-                <div className="text-[10px] font-mono text-slate-400">Max Stack</div>
-                <div className="mt-0.5 font-mono text-base font-extrabold text-[#38BDF8] tabular-nums leading-tight">
+              <div className="p-3">
+                <div className="text-[12px] text-[#8093B0]">Max stack</div>
+                <div className="mt-1 font-mono text-[18px] font-bold text-[#38BDF8] tabular-nums leading-tight">
                   {formatShortChips(userRow.maxPotentialStack)}
                 </div>
-                <div className="text-[10px] font-mono text-slate-400 tabular-nums truncate">
+                <div className="text-[12px] font-mono text-[#A7B6CC] tabular-nums truncate">
                   {userRow.sweatCount} sweat ·{' '}
-                  <span className={userRow.aliveToWin ? 'text-[#22C55E]' : 'text-slate-500'}>
+                  <span className={userRow.aliveToWin ? 'text-[#22C55E]' : 'text-[#8093B0]'}>
                     {userRow.aliveToWin ? 'Alive' : 'Chasing'}
                   </span>
                 </div>
               </div>
 
-              <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl p-2.5">
-                <div className="text-[10px] font-mono text-slate-400">Leader</div>
-                <div className="mt-0.5 font-mono text-base font-extrabold text-white tabular-nums leading-tight">
+              <div className="p-3">
+                <div className="text-[12px] text-[#8093B0]">Leader</div>
+                <div className="mt-1 font-mono text-[18px] font-bold text-[#F4F7FB] tabular-nums leading-tight">
                   {formatShortChips(leaderRow.totalStack)}
                 </div>
-                <div className="text-[10px] font-mono text-[#22C55E] tabular-nums truncate">
+                <div className="text-[12px] font-mono text-[#22C55E] tabular-nums truncate">
                   {clearedCount}/{leaderboard.length} cleared
                 </div>
               </div>
             </div>
           )}
 
-          {/* Sort Pills */}
-          <div className="flex items-center justify-between gap-2">
-            <div
-              role="tablist"
-              aria-label="Sort leaderboard"
-              className="grid grid-cols-4 gap-1 p-1 bg-[#131E33] border border-[#1E2E4A] rounded-xl flex-1"
-            >
-              {SORT_OPTIONS.map((opt) => {
-                const active = sortBy === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSortBy(opt.id)}
-                    className={`min-h-[32px] px-2 text-[11px] font-mono font-semibold rounded-lg transition-colors whitespace-nowrap ${
-                      active
-                        ? 'bg-[#D4AF37] text-[#0A1120] font-bold'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Connected Sort Segmented Bar */}
+          <div
+            role="tablist"
+            aria-label="Sort leaderboard"
+            className="grid grid-cols-4 gap-1 p-1 bg-[#0C1322] border border-[#1C2A44] rounded-xl"
+          >
+            {SORT_OPTIONS.map((opt) => {
+              const active = sortBy === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSortBy(opt.id)}
+                  className={`min-h-[34px] px-2 text-[12px] font-semibold rounded-lg transition-[background-color,color] duration-150 ease-snappy whitespace-nowrap ${
+                    active
+                      ? 'bg-[#DFB94E] text-[#070B14] font-bold'
+                      : 'text-[#A7B6CC] hover:text-[#F4F7FB]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Expandable 15-Player Standings */}
-          <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl overflow-hidden">
-            <div className="px-3.5 py-2.5 bg-[#0F182A] border-b border-[#1E2E4A] flex items-center justify-between gap-2">
+          {/* Expandable Field Standings */}
+          <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl overflow-hidden surface-elevated">
+            <div className="px-4 py-3 bg-[#0C1526] border-b border-[#1C2A44] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <Award className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                <h2 className="font-display text-sm font-bold tracking-wide text-white uppercase truncate">
+                <Award className="w-4 h-4 text-[#DFB94E] shrink-0" aria-hidden="true" />
+                <h2 className="text-[15px] font-bold tracking-[-0.015em] text-[#F4F7FB] truncate">
                   {isFreeToPlay
-                    ? `Free-to-Play Field · ${leaderboard.length} Entries`
-                    : `${formatUsd(PRIZE_POOL)} Field · Top ${PAID_SPOTS} Paid`}
+                    ? `Free-to-play field · ${leaderboard.length} entries`
+                    : `${formatUsd(PRIZE_POOL)} field · Top ${PAID_SPOTS} paid`}
                 </h2>
               </div>
-              <span className="text-[10px] font-mono text-slate-400 shrink-0">
-                Tap for picks
+              <span className="text-[12px] text-[#8093B0] shrink-0">
+                Tap row for picks
               </span>
             </div>
 
-            <div className="divide-y divide-[#1E2E4A]">
+            <div className="divide-y divide-[#1C2A44]">
               {sortedRows.map((row, idx) => {
                 const {
                   player,
@@ -538,40 +540,40 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 return (
                   <React.Fragment key={player.id}>
                     {showBubbleDivider && (
-                      <div className="px-3.5 py-1.5 bg-[#0A1120] border-y border-dashed border-[#22C55E]/40 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#22C55E]">
-                        <span>▲ Top {PAID_SPOTS} In The Money</span>
-                        <span className="text-slate-500">Bubble Line</span>
+                      <div className="px-4 py-1.5 bg-[#09101E] border-y border-dashed border-[#22C55E]/40 flex items-center justify-between text-[12px] font-mono text-[#22C55E]">
+                        <span>Top {PAID_SPOTS} in the money</span>
+                        <span className="text-[#8093B0]">Bubble line</span>
                       </div>
                     )}
 
-                    <div className={player.isHuman ? 'bg-[#D4AF37]/[0.07]' : ''}>
+                    <div className={player.isHuman ? 'bg-[#DFB94E]/[0.07]' : ''}>
                       <button
                         type="button"
                         onClick={() => setExpandedId(isExpanded ? null : player.id)}
                         aria-expanded={isExpanded}
-                        className="w-full p-3 text-left hover:bg-white/[0.02] transition-colors space-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D4AF37]"
+                        className="w-full p-3.5 text-left hover:bg-white/[0.025] transition-[background-color] duration-150 ease-snappy space-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DFB94E]"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <div className="w-7 flex flex-col items-center justify-center font-mono leading-none shrink-0">
                               {rank === 1 ? (
-                                <Crown className="w-4 h-4 text-[#D4AF37]" aria-label="Rank 1" />
+                                <Crown className="w-4 h-4 text-[#DFB94E]" aria-label="Rank 1" />
                               ) : (
                                 <span
-                                  className={`text-xs font-bold tabular-nums ${
-                                    inTheMoney ? 'text-[#22C55E]' : 'text-slate-400'
+                                  className={`text-[13px] font-bold tabular-nums ${
+                                    inTheMoney ? 'text-[#22C55E]' : 'text-[#A7B6CC]'
                                   }`}
                                 >
                                   #{rank}
                                 </span>
                               )}
                               {rankDelta > 0 ? (
-                                <span className="mt-0.5 inline-flex items-center text-[9px] font-bold text-[#22C55E] tabular-nums">
+                                <span className="mt-0.5 inline-flex items-center text-[10px] font-bold text-[#22C55E] tabular-nums">
                                   <TrendingUp className="w-2.5 h-2.5 mr-0.5" aria-hidden="true" />
                                   {rankDelta}
                                 </span>
                               ) : rankDelta < 0 ? (
-                                <span className="mt-0.5 inline-flex items-center text-[9px] font-bold text-rose-400 tabular-nums">
+                                <span className="mt-0.5 inline-flex items-center text-[10px] font-bold text-[#F87171] tabular-nums">
                                   <TrendingDown className="w-2.5 h-2.5 mr-0.5" aria-hidden="true" />
                                   {Math.abs(rankDelta)}
                                 </span>
@@ -579,35 +581,37 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                             </div>
 
                             <div
-                              className="w-7 h-7 rounded-lg flex items-center justify-center font-mono text-[10px] font-bold text-[#0A1120] shrink-0"
+                              className="w-8 h-8 rounded-lg flex items-center justify-center font-mono text-[11px] font-bold text-[#070B14] shrink-0"
                               style={{ backgroundColor: player.accentColor }}
                             >
                               {player.initials}
                             </div>
 
                             <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 text-sm font-semibold text-white">
+                              <div className="flex items-center gap-1.5 text-[14px] font-semibold text-[#F4F7FB]">
                                 <span className="truncate">{player.handle}</span>
                                 {player.isHuman && (
-                                  <span className="text-[10px] font-mono text-[#D4AF37] shrink-0">
+                                  <span className="text-[11px] font-mono text-[#DFB94E] shrink-0">
                                     (You)
                                   </span>
                                 )}
                               </div>
-                              <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400 tabular-nums">
+                              <div className="flex items-center gap-1.5 text-[12px] font-mono text-[#8093B0] tabular-nums">
                                 {inTheMoney && (
-                                  <span className="text-[#22C55E] font-bold">
-                                    {formatUsd(payoutAmount)}
-                                  </span>
+                                  <>
+                                    <span className="text-[#22C55E] font-semibold">
+                                      {formatUsd(payoutAmount)}
+                                    </span>
+                                    <span className="text-[#314569]" aria-hidden="true">·</span>
+                                  </>
                                 )}
-                                {inTheMoney && <span aria-hidden="true">·</span>}
                                 <span>
                                   {winPercent === null ? '--' : `${winPercent}%`} win
                                 </span>
                                 {!isSettled && (
                                   <>
-                                    <span aria-hidden="true">·</span>
-                                    <span className={aliveToWin ? 'text-[#38BDF8]' : 'text-slate-500'}>
+                                    <span className="text-[#314569]" aria-hidden="true">·</span>
+                                    <span className={aliveToWin ? 'text-[#38BDF8]' : 'text-[#8093B0]'}>
                                       {sweatCount} live
                                     </span>
                                   </>
@@ -616,17 +620,17 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex items-center gap-2 shrink-0">
                             <div className="text-right font-mono tabular-nums">
-                              <div className="text-sm font-bold text-white leading-tight">
+                              <div className="text-[14px] font-bold text-[#F4F7FB] leading-tight">
                                 {formatChips(totalStack)}
                               </div>
-                              <div className="text-[10px] text-[#38BDF8] leading-tight">
+                              <div className="text-[12px] text-[#38BDF8] leading-tight">
                                 Max {formatShortChips(maxPotentialStack)}
                               </div>
                             </div>
                             <ChevronDown
-                              className={`w-4 h-4 text-slate-400 transition-transform ${
+                              className={`w-4 h-4 text-[#8093B0] transition-[transform] duration-[180ms] ease-snappy ${
                                 isExpanded ? 'rotate-180' : ''
                               }`}
                               aria-hidden="true"
@@ -635,25 +639,25 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                         </div>
 
                         {/* Wagered + 12k Clearance / Burn Status */}
-                        <div className="pl-9 flex items-center justify-between text-[10px] font-mono tabular-nums">
-                          <span className="text-slate-400">
-                            Wagered <strong className="text-slate-200">{formatChips(player.totalWagered)}</strong>
-                            <span className="mx-1.5 text-slate-600">·</span>
+                        <div className="pl-9 flex items-center justify-between gap-2 text-[12px] font-mono tabular-nums">
+                          <span className="text-[#A7B6CC] truncate">
+                            Wagered <strong className="text-[#F4F7FB]">{formatChips(player.totalWagered)}</strong>
+                            <span className="mx-1.5 text-[#314569]">·</span>
                             {formatShortChips(player.availableChips)}/{formatShortChips(player.pendingChips)} pend
                           </span>
                           {player.burnedChips > 0 ? (
-                            <span className="inline-flex items-center gap-0.5 text-rose-400 font-semibold shrink-0">
-                              <Flame className="w-3 h-3" aria-hidden="true" />
+                            <span className="inline-flex items-center gap-1 text-[#F87171] font-semibold shrink-0">
+                              <Flame className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>-{formatChips(player.burnedChips)}</span>
                             </span>
                           ) : clearedMin ? (
-                            <span className="inline-flex items-center gap-0.5 text-[#22C55E] font-semibold shrink-0">
-                              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                              <span>12k OK</span>
+                            <span className="inline-flex items-center gap-1 text-[#22C55E] font-semibold shrink-0">
+                              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>12k cleared</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-0.5 text-amber-300 font-semibold shrink-0">
-                              <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                            <span className="inline-flex items-center gap-1 text-[#FBBF24] font-semibold shrink-0">
+                              <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>-{formatShortChips(shortfall)}</span>
                             </span>
                           )}
@@ -662,23 +666,23 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 
                       {/* Expanded Locked / Settled Picks Only */}
                       {isExpanded && (
-                        <div className="px-3.5 pb-3 pt-1 bg-[#0A1120] border-t border-[#1E2E4A]/70 space-y-2">
-                          <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400 pt-1">
-                            <span className="text-slate-200 font-semibold">
-                              Locked / Settled ({player.exposedPicks.length})
+                        <div className="px-4 pb-3.5 pt-2.5 bg-[#09101E] border-t border-[#1C2A44] space-y-2.5">
+                          <div className="flex items-center justify-between gap-2 text-[12px] font-mono text-[#A7B6CC]">
+                            <span className="font-sans text-[#F4F7FB] font-semibold">
+                              Locked and settled ({player.exposedPicks.length})
                             </span>
-                            <span className="inline-flex items-center gap-1">
+                            <span className="inline-flex items-center gap-1 text-[#8093B0]">
                               <Lock className="w-3 h-3" aria-hidden="true" />
                               <span>{player.hiddenPregameCount} unstarted hidden</span>
                             </span>
                           </div>
 
                           {player.exposedPicks.length === 0 ? (
-                            <div className="text-[11px] font-mono text-slate-500 py-1.5">
+                            <div className="text-[12px] font-mono text-[#8093B0] py-1.5">
                               No locked or settled picks yet.
                             </div>
                           ) : (
-                            <div className="space-y-1.5">
+                            <div className="divide-y divide-[#1C2A44]/80 border border-[#1C2A44] rounded-xl overflow-hidden bg-[#111B2E]">
                               {player.exposedPicks.map((pick) => {
                                 const settled =
                                   pick.status === 'WON' ||
@@ -687,28 +691,28 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                                 return (
                                   <div
                                     key={pick.id}
-                                    className="px-2.5 py-2 rounded-lg bg-[#131E33] border border-[#1E2E4A] flex items-center justify-between gap-2 text-xs"
+                                    className="px-3 py-2.5 flex items-center justify-between gap-2 text-[13px]"
                                   >
                                     <div className="min-w-0">
-                                      <div className="font-semibold text-white truncate">
+                                      <div className="font-semibold text-[#F4F7FB] truncate">
                                         {pick.selectionLabel}
                                       </div>
-                                      <div className="text-[10px] font-mono text-slate-400">
+                                      <div className="text-[12px] font-mono text-[#8093B0]">
                                         {pick.league} · {pick.matchupLabel} · {getMarketLabel(pick.market)}
                                       </div>
                                     </div>
                                     <div className="text-right font-mono tabular-nums shrink-0">
-                                      <div className="text-xs font-bold text-[#38BDF8]">
+                                      <div className="text-[13px] font-bold text-[#38BDF8]">
                                         {formatChips(pick.stake)}
                                       </div>
                                       <div
-                                        className={`text-[10px] ${
+                                        className={`text-[12px] ${
                                           settled
                                             ? pick.netPnL > 0
                                               ? 'text-[#22C55E]'
                                               : pick.netPnL < 0
-                                              ? 'text-rose-400'
-                                              : 'text-[#D4AF37]'
+                                              ? 'text-[#F87171]'
+                                              : 'text-[#DFB94E]'
                                             : 'text-emerald-300/90'
                                         }`}
                                       >

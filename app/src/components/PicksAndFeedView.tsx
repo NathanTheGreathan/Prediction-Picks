@@ -40,48 +40,48 @@ interface PicksAndFeedViewProps {
 function StatusLabel({ status, isLocked }: { status: PickStatus; isLocked: boolean }) {
   if (status === 'WON') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#22C55E]">
+      <span className="inline-flex items-center gap-1 font-mono text-[12px] font-semibold text-[#22C55E]">
         <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>WON</span>
+        <span>Won</span>
       </span>
     );
   }
   if (status === 'LOST') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-rose-400">
+      <span className="inline-flex items-center gap-1 font-mono text-[12px] font-semibold text-[#F87171]">
         <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>LOST</span>
+        <span>Lost</span>
       </span>
     );
   }
   if (status === 'PUSH') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#D4AF37]">
+      <span className="inline-flex items-center gap-1 font-mono text-[12px] font-semibold text-[#DFB94E]">
         <MinusCircle className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>PUSH</span>
+        <span>Push</span>
       </span>
     );
   }
   if (status === 'VOID') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-slate-400">
+      <span className="inline-flex items-center gap-1 font-mono text-[12px] font-semibold text-[#A7B6CC]">
         <MinusCircle className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>VOID</span>
+        <span>Void</span>
       </span>
     );
   }
   if (isLocked) {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#22C55E]">
+      <span className="inline-flex items-center gap-1 font-mono text-[12px] font-semibold text-[#22C55E]">
         <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>REVEALED</span>
+        <span>Revealed</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#D4AF37]">
-      <Lock className="w-3 h-3" aria-hidden="true" />
-      <span>HIDDEN</span>
+    <span className="inline-flex items-center gap-1 font-mono text-[12px] font-semibold text-[#DFB94E]">
+      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+      <span>Hidden</span>
     </span>
   );
 }
@@ -128,9 +128,9 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
     return (
       <article
         key={pick.id}
-        className="bg-[#131E33] border border-[#1E2E4A] rounded-xl p-3.5 space-y-2"
+        className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl p-4 space-y-2.5 surface-elevated"
       >
-        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div className="flex items-center justify-between gap-2 text-[12px] text-[#A7B6CC]">
           <span className="font-mono truncate">
             <strong className="text-[#38BDF8]">{pick.league}</strong> · {pick.matchupLabel} · {getMarketLabel(pick.market)}
           </span>
@@ -138,22 +138,22 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-bold text-white truncate">
+          <span className="text-[15px] font-bold text-[#F4F7FB] truncate">
             {pick.selectionLabel}
           </span>
-          <span className="font-mono text-xs font-bold text-[#38BDF8] tabular-nums shrink-0">
+          <span className="font-mono text-[13px] font-bold text-[#38BDF8] tabular-nums shrink-0">
             {formatAmericanOdds(pick.odds)}
           </span>
         </div>
 
-        <div className="pt-2 border-t border-[#1E2E4A]/80 grid grid-cols-3 gap-2 font-mono tabular-nums text-xs">
+        <div className="pt-2.5 border-t border-[#1C2A44] grid grid-cols-3 gap-2 font-mono tabular-nums text-[13px]">
           <div>
-            <div className="text-[10px] text-slate-400">Risk</div>
-            <div className="font-semibold text-white">{formatChips(pick.stake)}</div>
+            <div className="font-sans text-[12px] text-[#8093B0]">Risk</div>
+            <div className="font-semibold text-[#F4F7FB]">{formatChips(pick.stake)}</div>
           </div>
           <div className="text-center">
-            <div className="text-[10px] text-slate-400">
-              {isSettled ? 'Result' : 'To Win'}
+            <div className="font-sans text-[12px] text-[#8093B0]">
+              {isSettled ? 'Result' : 'To win'}
             </div>
             {isSettled ? (
               <div
@@ -161,8 +161,8 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
                   pick.netPnL > 0
                     ? 'text-[#22C55E]'
                     : pick.netPnL < 0
-                    ? 'text-rose-400'
-                    : 'text-[#D4AF37]'
+                    ? 'text-[#F87171]'
+                    : 'text-[#DFB94E]'
                 }`}
               >
                 {formatSignedChips(pick.netPnL)}
@@ -174,8 +174,8 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
             )}
           </div>
           <div className="text-right">
-            <div className="text-[10px] text-slate-400">Payout</div>
-            <div className="font-semibold text-slate-200">
+            <div className="font-sans text-[12px] text-[#8093B0]">Payout</div>
+            <div className="font-semibold text-[#D8E2F0]">
               {formatChips(pick.totalPayout)}
             </div>
           </div>
@@ -185,48 +185,48 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
   };
 
   return (
-    <section aria-label="My Slip and Anonymous Order Flow" className="space-y-3.5">
-      {/* 3 Sub-Tabs */}
+    <section aria-label="My slip and anonymous order flow" className="space-y-4">
+      {/* Connected 3-Segment Sub-Tab Control */}
       <div
         role="tablist"
         aria-label="Picks sections"
-        className="grid grid-cols-3 gap-1 p-1 bg-[#131E33] border border-[#1E2E4A] rounded-xl"
+        className="grid grid-cols-3 gap-1 p-1 bg-[#0C1322] border border-[#1C2A44] rounded-xl"
       >
         <button
           type="button"
           role="tab"
           aria-selected={subTab === 'OPEN'}
           onClick={() => setSubTab('OPEN')}
-          className={`py-2 px-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+          className={`min-h-[38px] px-2 text-[13px] font-semibold rounded-lg transition-[background-color,color] duration-150 ease-snappy whitespace-nowrap ${
             subTab === 'OPEN'
-              ? 'bg-[#D4AF37] text-[#0A1120] font-bold'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-[#DFB94E] text-[#070B14] font-bold'
+              : 'text-[#A7B6CC] hover:text-[#F4F7FB]'
           }`}
         >
-          My Slip ({activePicks.length})
+          My slip ({activePicks.length})
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={subTab === 'FEED'}
           onClick={() => setSubTab('FEED')}
-          className={`py-2 px-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+          className={`min-h-[38px] px-2 text-[13px] font-semibold rounded-lg transition-[background-color,color] duration-150 ease-snappy whitespace-nowrap ${
             subTab === 'FEED'
-              ? 'bg-[#D4AF37] text-[#0A1120] font-bold'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-[#DFB94E] text-[#070B14] font-bold'
+              : 'text-[#A7B6CC] hover:text-[#F4F7FB]'
           }`}
         >
-          Order Flow
+          Order flow
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={subTab === 'HISTORY'}
           onClick={() => setSubTab('HISTORY')}
-          className={`py-2 px-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+          className={`min-h-[38px] px-2 text-[13px] font-semibold rounded-lg transition-[background-color,color] duration-150 ease-snappy whitespace-nowrap ${
             subTab === 'HISTORY'
-              ? 'bg-[#D4AF37] text-[#0A1120] font-bold'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-[#DFB94E] text-[#070B14] font-bold'
+              : 'text-[#A7B6CC] hover:text-[#F4F7FB]'
           }`}
         >
           Settled ({settledPicks.length})
@@ -237,28 +237,28 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
       {subTab === 'OPEN' && (
         <div className="space-y-3">
           {activePicks.length > 0 && (
-            <div className="px-1 flex items-center justify-between text-xs font-mono text-slate-300 tabular-nums">
+            <div className="px-1 flex items-center justify-between text-[13px] font-mono text-[#A7B6CC] tabular-nums">
               <span>
-                Pending: <strong className="text-white">{formatChips(openRiskTotal)}</strong>
+                Pending: <strong className="text-[#F4F7FB]">{formatChips(openRiskTotal)}</strong>
               </span>
               <span>
-                Max Return: <strong className="text-[#22C55E]">{formatChips(maxPayoutTotal)}</strong>
+                Max return: <strong className="text-[#22C55E]">{formatChips(maxPayoutTotal)}</strong>
               </span>
             </div>
           )}
 
           {activePicks.length === 0 ? (
-            <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl p-8 text-center space-y-3">
-              <p className="text-sm font-semibold text-white">No active wagers</p>
-              <p className="text-xs text-slate-400">
+            <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl p-8 text-center space-y-3 surface-elevated">
+              <p className="text-[15px] font-semibold text-[#F4F7FB]">No active wagers</p>
+              <p className="text-[13px] text-[#A7B6CC]">
                 Place final pregame wagers on the Board to meet the 12,000 minimum.
               </p>
               <button
                 type="button"
                 onClick={onGoToBoard}
-                className="px-4 py-2.5 text-xs font-bold rounded-xl bg-[#D4AF37] text-[#0A1120] hover:bg-[#E5C158] transition-colors"
+                className="h-10 px-4 text-[13px] font-bold rounded-xl bg-[#DFB94E] text-[#070B14] hover:bg-[#EACA6B] transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.98]"
               >
-                Browse The Slate
+                Browse live lines
               </button>
             </div>
           ) : (
@@ -269,28 +269,28 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
 
       {/* TAB 2: OPEN MARKET HEAT + ANONYMOUS LIVE ORDER FLOW */}
       {subTab === 'FEED' && (
-        <div className="space-y-3.5">
+        <div className="space-y-4">
           {/* Open-Game Anonymous Market Heat Bars */}
           {hottestOpenGames.length > 0 && (
-            <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-[#0F182A] border-b border-[#1E2E4A] flex items-center justify-between gap-2">
+            <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl overflow-hidden surface-elevated">
+              <div className="px-4 py-3 bg-[#0C1526] border-b border-[#1C2A44] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Flame className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
+                  <Flame className="w-4 h-4 text-[#DFB94E] shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
-                    <div className="font-display text-sm font-bold uppercase tracking-wide text-white leading-none">
-                      Open Market Heat
-                    </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5 leading-none">
-                      Anonymous chip split · zero usernames
+                    <h2 className="text-[15px] font-bold tracking-[-0.015em] text-[#F4F7FB] leading-tight">
+                      Open market heat
+                    </h2>
+                    <div className="text-[12px] text-[#8093B0]">
+                      Anonymous chip split · Zero usernames
                     </div>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                <span className="text-[12px] font-mono text-[#A7B6CC] shrink-0 tabular-nums">
                   {hottestOpenGames.length} open
                 </span>
               </div>
 
-              <div className="divide-y divide-[#1E2E4A]/70">
+              <div className="divide-y divide-[#1C2A44]/85">
                 {hottestOpenGames.map((summary) => {
                   const isOpen = expandedHeatId === summary.gameId;
                   const spread = summary.markets[0];
@@ -302,26 +302,26 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
                           setExpandedHeatId(isOpen ? null : summary.gameId)
                         }
                         aria-expanded={isOpen}
-                        className="w-full px-3.5 py-2.5 text-left hover:bg-white/[0.02] transition-colors space-y-1.5"
+                        className="w-full px-4 py-3 text-left hover:bg-white/[0.025] transition-[background-color] duration-150 ease-snappy space-y-2"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[10px] font-mono font-bold text-[#38BDF8] shrink-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-[12px] font-mono font-bold text-[#38BDF8] shrink-0">
                               {summary.league}
                             </span>
-                            <span className="text-xs font-semibold text-white truncate">
+                            <span className="text-[14px] font-semibold text-[#F4F7FB] truncate">
                               {summary.matchupLabel}
                             </span>
-                            <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                            <span className="text-[12px] font-mono text-[#8093B0] shrink-0">
                               {summary.startTimeLabel}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1.5 shrink-0 font-mono text-[10px] tabular-nums">
-                            <span className="text-slate-300 font-semibold">
+                          <div className="flex items-center gap-1.5 shrink-0 font-mono text-[12px] tabular-nums">
+                            <span className="text-[#D8E2F0] font-semibold">
                               {formatCompactFlow(summary.totalChips)} flow
                             </span>
                             <ChevronDown
-                              className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                              className={`w-4 h-4 text-[#8093B0] transition-[transform] duration-[180ms] ease-snappy ${
                                 isOpen ? 'rotate-180' : ''
                               }`}
                               aria-hidden="true"
@@ -330,22 +330,22 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
                         </div>
 
                         {/* Compact Spread Split Heat Bar */}
-                        <div className="space-y-1">
-                          <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-[#0A1120]">
+                        <div className="space-y-1.5">
+                          <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-[#070B14]">
                             <div
-                              className="h-full bg-[#38BDF8] transition-all duration-300"
+                              className="h-full bg-[#38BDF8] transition-[width] duration-[220ms] ease-snappy"
                               style={{ width: `${spread.sides[0].pct}%` }}
                             />
                             <div
-                              className="h-full bg-[#D4AF37] transition-all duration-300"
+                              className="h-full bg-[#DFB94E] transition-[width] duration-[220ms] ease-snappy"
                               style={{ width: `${spread.sides[1].pct}%` }}
                             />
                           </div>
-                          <div className="flex items-center justify-between text-[10px] font-mono tabular-nums">
+                          <div className="flex items-center justify-between text-[12px] font-mono tabular-nums">
                             <span className="text-[#38BDF8] truncate">
                               {spread.sides[0].pct}% {spread.sides[0].label}
                             </span>
-                            <span className="text-[#D4AF37] truncate ml-2">
+                            <span className="text-[#DFB94E] truncate ml-2">
                               {spread.sides[1].label} {spread.sides[1].pct}%
                             </span>
                           </div>
@@ -354,32 +354,32 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
 
                       {/* Expanded All 3 Markets Heat Breakdown */}
                       {isOpen && (
-                        <div className="px-3.5 pb-3 pt-1 bg-[#0A1120] border-t border-[#1E2E4A]/60 space-y-2.5">
+                        <div className="px-4 pb-3.5 pt-2.5 bg-[#09101E] border-t border-[#1C2A44] space-y-3">
                           {summary.markets.map((mkt) => (
-                            <div key={mkt.market} className="space-y-1">
-                              <div className="flex items-center justify-between text-[10px] font-mono">
-                                <span className="text-slate-300 font-semibold uppercase tracking-wide">
+                            <div key={mkt.market} className="space-y-1.5">
+                              <div className="flex items-center justify-between text-[12px] font-mono">
+                                <span className="font-sans text-[#F4F7FB] font-semibold">
                                   {mkt.title}
                                 </span>
-                                <span className="text-slate-500 tabular-nums">
+                                <span className="text-[#8093B0] tabular-nums">
                                   {mkt.betsCount} anon · {formatCompactFlow(mkt.totalChips)}
                                 </span>
                               </div>
-                              <div className="h-2 w-full rounded-full overflow-hidden flex bg-[#131E33]">
+                              <div className="h-2 w-full rounded-full overflow-hidden flex bg-[#111B2E]">
                                 <div
-                                  className="h-full bg-[#38BDF8] transition-all duration-300"
+                                  className="h-full bg-[#38BDF8] transition-[width] duration-[220ms] ease-snappy"
                                   style={{ width: `${mkt.sides[0].pct}%` }}
                                 />
                                 <div
-                                  className="h-full bg-[#D4AF37] transition-all duration-300"
+                                  className="h-full bg-[#DFB94E] transition-[width] duration-[220ms] ease-snappy"
                                   style={{ width: `${mkt.sides[1].pct}%` }}
                                 />
                               </div>
-                              <div className="flex items-center justify-between text-[10px] font-mono tabular-nums">
-                                <span className="text-sky-300">
+                              <div className="flex items-center justify-between text-[12px] font-mono tabular-nums">
+                                <span className="text-[#7DD3FC]">
                                   {mkt.sides[0].label} · {formatCompactFlow(mkt.sides[0].chips)} ({mkt.sides[0].pct}%)
                                 </span>
-                                <span className="text-[#F6DC7A]">
+                                <span className="text-[#F6E2A1]">
                                   ({mkt.sides[1].pct}%) {formatCompactFlow(mkt.sides[1].chips)} · {mkt.sides[1].label}
                                 </span>
                               </div>
@@ -395,19 +395,19 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
           )}
 
           {/* Live Anonymous Order Flow Tape */}
-          <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl overflow-hidden">
-            <div className="px-3.5 py-2.5 bg-[#0F182A] border-b border-[#1E2E4A] flex items-center justify-between gap-2">
+          <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl overflow-hidden surface-elevated">
+            <div className="px-4 py-3 bg-[#0C1526] border-b border-[#1C2A44] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Radio
-                  className={`w-4 h-4 ${isFeedPaused ? 'text-slate-500' : 'text-[#22C55E]'}`}
+                  className={`w-4 h-4 ${isFeedPaused ? 'text-[#8093B0]' : 'text-[#22C55E]'}`}
                   aria-hidden="true"
                 />
                 <div>
-                  <div className="font-display text-sm font-bold uppercase tracking-wide text-white leading-none">
-                    Anonymous Live Tape
-                  </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5 leading-none">
-                    Zero usernames · updates every 6–10s
+                  <h2 className="text-[15px] font-bold tracking-[-0.015em] text-[#F4F7FB] leading-tight">
+                    Anonymous live tape
+                  </h2>
+                  <div className="text-[12px] text-[#8093B0]">
+                    Zero usernames · Real-time order flow
                   </div>
                 </div>
               </div>
@@ -415,52 +415,58 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
               <button
                 type="button"
                 onClick={onToggleFeedPause}
-                className="h-8 px-2.5 rounded-lg border border-[#243656] bg-[#131E33] text-[11px] font-mono text-slate-200 hover:text-white inline-flex items-center gap-1"
+                className="h-8 px-3 rounded-lg border border-[#2A3E63] bg-[#09101E] text-[12px] font-mono text-[#D8E2F0] hover:text-white hover:border-[#38BDF8]/55 inline-flex items-center gap-1.5 transition-[border-color,color] duration-150 ease-snappy"
               >
                 {isFeedPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
                 <span>{isFeedPaused ? 'Resume' : 'Live'}</span>
               </button>
             </div>
 
-            <div className="px-3.5 py-1.5 bg-[#0D1628] border-b border-[#1E2E4A]/70 flex items-center justify-between text-[10px] font-mono text-slate-400 uppercase tracking-wide">
+            <div className="px-4 py-2 bg-[#09101E] border-b border-[#1C2A44] flex items-center justify-between text-[12px] font-medium text-[#8093B0]">
               <span>Game · Side · Time</span>
               <span>Chips · Odds</span>
             </div>
 
-            <div className="divide-y divide-[#1E2E4A]/70 max-h-[50vh] overflow-y-auto">
-              {liveFeed.map((entry) => (
-                <div
-                  key={entry.id}
-                  className={`px-3.5 py-2.5 flex items-center justify-between gap-2 ${
-                    entry.isUserJustPlaced ? 'bg-[#D4AF37]/12' : ''
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-white truncate">
-                      {entry.sideLabel}
-                    </div>
-                    <div className="text-[10px] font-mono text-slate-400 tabular-nums mt-0.5">
-                      <span className="text-[#38BDF8]">{entry.league}</span> · {entry.gameShort} · {entry.timestamp}
-                    </div>
-                  </div>
-                  <div className="text-right font-mono tabular-nums shrink-0">
-                    <div
-                      className={`text-xs font-bold ${
-                        entry.isUserJustPlaced
-                          ? 'text-[#D4AF37]'
-                          : entry.chips >= 3000
-                          ? 'text-[#22C55E]'
-                          : 'text-white'
-                      }`}
-                    >
-                      {formatChips(entry.chips)}
-                    </div>
-                    <div className="text-[10px] text-slate-400">
-                      {formatAmericanOdds(entry.odds)}
-                    </div>
-                  </div>
+            <div className="divide-y divide-[#1C2A44]/80 max-h-[52vh] overflow-y-auto">
+              {liveFeed.length === 0 ? (
+                <div className="px-4 py-8 text-center text-[13px] text-[#8093B0]">
+                  No wagers hit the tape yet for today’s slate.
                 </div>
-              ))}
+              ) : (
+                liveFeed.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className={`px-4 py-2.5 flex items-center justify-between gap-2 ${
+                      entry.isUserJustPlaced ? 'bg-[#DFB94E]/12' : ''
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold text-[#F4F7FB] truncate">
+                        {entry.sideLabel}
+                      </div>
+                      <div className="text-[12px] font-mono text-[#8093B0] tabular-nums mt-0.5">
+                        <span className="text-[#38BDF8]">{entry.league}</span> · {entry.gameShort} · {entry.timestamp}
+                      </div>
+                    </div>
+                    <div className="text-right font-mono tabular-nums shrink-0">
+                      <div
+                        className={`text-[13px] font-bold ${
+                          entry.isUserJustPlaced
+                            ? 'text-[#DFB94E]'
+                            : entry.chips >= 3000
+                            ? 'text-[#22C55E]'
+                            : 'text-[#F4F7FB]'
+                        }`}
+                      >
+                        {formatChips(entry.chips)}
+                      </div>
+                      <div className="text-[12px] text-[#A7B6CC]">
+                        {formatAmericanOdds(entry.odds)}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -470,10 +476,10 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
       {subTab === 'HISTORY' && (
         <div className="space-y-2.5">
           {settledPicks.length === 0 ? (
-            <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl p-8 text-center space-y-2">
-              <p className="text-sm font-medium text-slate-200">No settled wagers yet</p>
-              <p className="text-xs text-slate-400">
-                Use Tip-Off Next on the Hub or open Settings to simulate finals and settle shortfall burns.
+            <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl p-8 text-center space-y-2 surface-elevated">
+              <p className="text-[15px] font-semibold text-[#F4F7FB]">No settled wagers yet</p>
+              <p className="text-[13px] text-[#A7B6CC]">
+                Settled wagers appear here automatically once games go final.
               </p>
             </div>
           ) : (

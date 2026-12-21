@@ -71,7 +71,6 @@ interface ActionBoardItem {
 
 export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
   games,
-  nextUpcomingGame,
   liveFeed,
   openGameHeatByGame,
   allExposedPicks,
@@ -164,136 +163,140 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
   }, [allExposedPicks, fieldEntryCountByGame, games, openGameHeatByGame]);
 
   return (
-    <div className="space-y-3.5">
-      {/* 1. What To Do Next (Tournament Hero Card) */}
+    <div className="space-y-4">
+      {/* 1. App-First Tournament Status & Command Strip (No eyebrow kicker) */}
       <section
-        aria-label="Daily 20K Status"
-        className={`rounded-2xl p-4 space-y-3 border ${
+        aria-label="Daily 20K status"
+        className={`rounded-2xl p-4 sm:p-5 space-y-4 border surface-elevated ${
           isSettled && userRow.inTheMoney
-            ? 'bg-[#131E33] border-[#22C55E]/50'
-            : 'bg-[#131E33] border-[#D4AF37]/40'
+            ? 'bg-[#111B2E] border-[#22C55E]/45'
+            : 'bg-[#111B2E] border-[#DFB94E]/35'
         }`}
       >
-        <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-          <span className="font-semibold uppercase tracking-wider text-[#D4AF37]">
-            {isFreeToPlay ? 'Free-to-Play · Chips Only' : `Paid Contest · Top ${PAID_SPOTS} Paid`}
-          </span>
-          <span className="text-slate-400 tabular-nums">
-            {isSettled ? 'FINAL' : `${openCount} Open · ${lockedGames.length} Live`}
-          </span>
-        </div>
-
         <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1 min-w-0">
-            <h1 className="font-display text-2xl font-bold leading-tight text-white">
+          <div className="space-y-1.5 min-w-0">
+            <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-[-0.025em] leading-[1.15] text-[#F4F7FB]">
               {canEnterContest
-                ? 'Join Today’s Slate'
+                ? 'Join today’s slate'
                 : isSettled
                 ? `Finished #${userRow.rank} of ${totalPlayers}`
                 : isCleared
-                ? 'Ready for Tip-Off'
-                : `${formatChips(shortfall)} Short of ${formatShortChips(minDeployment)}`}
+                ? 'Ready for tip-off'
+                : `${formatChips(shortfall)} short of ${formatShortChips(minDeployment)} minimum`}
             </h1>
-            <p className="text-xs text-slate-300 leading-snug">
+            <p className="text-[13px] sm:text-[14px] text-[#A7B6CC] leading-snug max-w-[54ch]">
               {canEnterContest
-                ? 'Start with 20,000 chips on live market-fair odds. Compete against the field.'
+                ? 'Start with 20,000 chips on market-fair odds and compete against the live field.'
                 : isSettled
                 ? isFreeToPlay
                   ? `Final stack: ${formatChips(userRow.totalStack)} chips${userRow.player.burnedChips > 0 ? ` (${formatChips(userRow.player.burnedChips)} burned)` : ''}.`
                   : userRow.inTheMoney
-                  ? `In the money — ${formatUsd(userRow.payoutAmount)} finish with ${formatChips(userRow.totalStack)} chips.`
+                  ? `In the money: ${formatUsd(userRow.payoutAmount)} finish with ${formatChips(userRow.totalStack)} chips.`
                   : `Missed top-${PAID_SPOTS} payout bubble${userRow.player.burnedChips > 0 ? ` (${formatChips(userRow.player.burnedChips)} burned)` : ''}.`
                 : isCleared
-                ? `Safe from burn. Static 1k–3k sizing across remaining open lines.`
-                : `Unbet shortfall burns at final tip-off.`}
+                ? 'Minimum deployment cleared. Static 1k to 3k sizing remains open across unstarted games.'
+                : 'Unbet shortfall below 12,000 burns at final tip-off. Place 1k to 3k wagers on open lines.'}
             </p>
           </div>
 
           {isSettled && !isFreeToPlay && userRow.inTheMoney && (
-            <div className="px-2.5 py-1.5 rounded-xl bg-[#22C55E]/15 border border-[#22C55E]/40 text-right shrink-0">
-              <div className="text-[9px] font-mono uppercase tracking-wider text-emerald-300">
-                Payout
-              </div>
-              <div className="font-mono text-base font-extrabold text-[#22C55E] tabular-nums leading-tight">
+            <div className="px-3 py-2 rounded-xl bg-[#22C55E]/14 border border-[#22C55E]/40 text-right shrink-0">
+              <div className="text-[12px] font-medium text-emerald-300">Payout</div>
+              <div className="font-mono text-[18px] font-bold text-[#22C55E] tabular-nums leading-tight">
                 {formatUsd(userRow.payoutAmount)}
               </div>
             </div>
           )}
         </div>
 
-        <div className={`grid gap-2 ${canEnterContest ? 'grid-cols-2' : 'grid-cols-1'}`}>
-          {canEnterContest && onEnterContest && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1 border-t border-[#1C2A44]/80 text-[13px]">
+          <div className="flex items-center gap-2 font-mono text-[12px] text-[#A7B6CC] tabular-nums">
+            <span className="text-[#DFB94E] font-semibold">
+              {isFreeToPlay ? 'Free-to-play · Chips only' : `Paid contest · Top ${PAID_SPOTS} paid`}
+            </span>
+            <span className="text-[#314569]" aria-hidden="true">·</span>
+            <span>
+              {isSettled ? 'Final' : `${openCount} open · ${lockedGames.length} locked`}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            {canEnterContest && onEnterContest && (
+              <button
+                type="button"
+                disabled={enteringContest}
+                onClick={onEnterContest}
+                className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-[#DFB94E] hover:bg-[#EACA6B] disabled:opacity-60 active:scale-[0.98] text-[#070B14] font-bold text-[13px] inline-flex items-center justify-center gap-1.5 transition-[background-color,transform] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EACA6B]"
+              >
+                <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{enteringContest ? 'Entering...' : 'Enter contest'}</span>
+              </button>
+            )}
+
             <button
               type="button"
-              disabled={enteringContest}
-              onClick={onEnterContest}
-              className="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] disabled:opacity-60 active:scale-[0.98] text-[#0A1120] font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
+              onClick={() =>
+                isSettled
+                  ? onGoToStandings()
+                  : openCount > 0
+                  ? onGoToBoard('ALL')
+                  : onGoToMySlip()
+              }
+              className={`flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl active:scale-[0.98] font-bold text-[13px] inline-flex items-center justify-center gap-1.5 transition-[background-color,border-color,transform] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E] ${
+                canEnterContest
+                  ? 'bg-[#09101E] hover:bg-[#15233C] border border-[#2A3E63] text-[#F4F7FB]'
+                  : 'bg-[#DFB94E] hover:bg-[#EACA6B] text-[#070B14]'
+              }`}
             >
-              <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{enteringContest ? 'Entering...' : 'Enter Contest'}</span>
+              {isSettled ? (
+                <>
+                  <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Final standings</span>
+                </>
+              ) : (
+                <>
+                  <span>{openCount > 0 ? 'Browse live lines' : 'View my slip'}</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </>
+              )}
             </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() =>
-              isSettled
-                ? onGoToStandings()
-                : openCount > 0
-                ? onGoToBoard('ALL')
-                : onGoToMySlip()
-            }
-            className={`min-h-[46px] px-3.5 py-2.5 rounded-xl active:scale-[0.98] font-bold text-xs flex items-center justify-center gap-1.5 transition-all ${
-              canEnterContest
-                ? 'bg-[#0D1628] hover:bg-[#17243D] border border-[#243656] text-slate-100'
-                : 'bg-[#D4AF37] hover:bg-[#E5C158] text-[#0A1120]'
-            }`}
-          >
-            {isSettled ? (
-              <>
-                <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Final Standings</span>
-              </>
-            ) : (
-              <>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{openCount > 0 ? 'Browse Lines' : 'View My Slip'}</span>
-              </>
-            )}
-          </button>
+          </div>
         </div>
       </section>
 
-      {/* 2. Current Standing */}
-      <section aria-label="Standings Snapshot" className="grid grid-cols-2 gap-2.5">
+      {/* 2. Unified Standings Snapshot Strip */}
+      <section
+        aria-label="Standings snapshot"
+        className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl overflow-hidden grid grid-cols-2 divide-x divide-[#1C2A44] surface-elevated"
+      >
         <button
           type="button"
           onClick={onGoToStandings}
-          className="bg-[#131E33] border border-[#D4AF37]/35 hover:border-[#D4AF37]/70 rounded-xl p-3 text-left transition-colors space-y-1 active:scale-[0.99]"
+          className="p-3.5 sm:p-4 text-left hover:bg-white/[0.025] transition-[background-color] duration-150 ease-snappy space-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DFB94E]"
         >
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wide text-[#D4AF37]">
-            <span>Rank &amp; Max</span>
+          <div className="flex items-center justify-between text-[12px] font-semibold text-[#DFB94E]">
+            <span>Your rank</span>
             {userRow.rankDelta > 0 ? (
-              <span className="inline-flex items-center gap-0.5 text-[#22C55E] font-bold">
-                <TrendingUp className="w-3 h-3" aria-hidden="true" />
+              <span className="inline-flex items-center gap-0.5 font-mono text-[#22C55E] font-bold">
+                <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
                 +{userRow.rankDelta}
               </span>
             ) : userRow.rankDelta < 0 ? (
-              <span className="inline-flex items-center gap-0.5 text-rose-400 font-bold">
-                <TrendingDown className="w-3 h-3" aria-hidden="true" />
+              <span className="inline-flex items-center gap-0.5 font-mono text-[#F87171] font-bold">
+                <TrendingDown className="w-3.5 h-3.5" aria-hidden="true" />
                 {userRow.rankDelta}
               </span>
             ) : userRow.rank === 1 ? (
-              <Crown className="w-3.5 h-3.5" aria-hidden="true" />
+              <Crown className="w-4 h-4" aria-hidden="true" />
             ) : null}
           </div>
-          <div className="font-mono text-lg font-extrabold text-white tabular-nums leading-none">
+          <div className="font-mono text-[20px] font-bold text-[#F4F7FB] tabular-nums leading-none">
             #{userRow.rank}
-            <span className="ml-1.5 text-[11px] font-semibold text-slate-400">
-              /{totalPlayers}
+            <span className="ml-1 text-[13px] font-medium text-[#94A6C2]">
+              / {totalPlayers}
             </span>
           </div>
-          <div className="font-mono text-[10px] text-[#38BDF8] tabular-nums truncate">
+          <div className="font-mono text-[12px] text-[#38BDF8] tabular-nums truncate">
             Max {formatShortChips(userRow.maxPotentialStack)} ·{' '}
             {isFreeToPlay
               ? `${formatShortChips(userRow.totalStack)} stack`
@@ -306,42 +309,45 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
         <button
           type="button"
           onClick={onGoToStandings}
-          className="bg-[#10192B] border border-[#1E2E4A] hover:border-[#38BDF8]/40 rounded-xl p-3 text-left transition-colors space-y-1 active:scale-[0.99]"
+          className="p-3.5 sm:p-4 text-left hover:bg-white/[0.025] transition-[background-color] duration-150 ease-snappy space-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DFB94E]"
         >
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wide text-slate-400">
+          <div className="flex items-center justify-between gap-2 text-[12px] font-semibold text-[#A7B6CC]">
             <span>Leader</span>
-            <span className="text-[#22C55E] font-bold">
-              {isFreeToPlay ? 'Free-to-Play' : formatUsd(leaderRow.payoutAmount)}
+            <span className="font-mono text-[#22C55E] font-semibold truncate">
+              {isFreeToPlay ? 'Free-to-play' : formatUsd(leaderRow.payoutAmount)}
             </span>
           </div>
-          <div className="font-display text-base font-bold text-white truncate leading-tight">
+          <div className="text-[18px] font-bold tracking-[-0.015em] text-[#F4F7FB] truncate leading-tight">
             {leaderRow.player.handle}
           </div>
-          <div className="font-mono text-[10px] text-slate-400 tabular-nums truncate">
-            <strong className="text-slate-200">{formatChips(leaderRow.totalStack)}</strong> ·{' '}
-            {clearedCount}/{totalPlayers} safe
+          <div className="font-mono text-[12px] text-[#A7B6CC] tabular-nums truncate">
+            <strong className="text-[#F4F7FB]">{formatChips(leaderRow.totalStack)}</strong> ·{' '}
+            {clearedCount}/{totalPlayers} cleared
           </div>
         </button>
       </section>
 
       {/* 3. Games & Lines With Most Action */}
       {mostActionItems.length > 0 && (
-        <section aria-label="Most Action" className="space-y-2">
-          <div className="flex items-center justify-between px-0.5">
-            <h2 className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-wider text-white">
-              <Flame className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
-              <span>Most Action</span>
+        <section
+          aria-label="Most action"
+          className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl overflow-hidden surface-elevated"
+        >
+          <div className="px-4 py-3 bg-[#0C1526] border-b border-[#1C2A44] flex items-center justify-between gap-2">
+            <h2 className="inline-flex items-center gap-2 text-[15px] font-bold tracking-[-0.015em] text-[#F4F7FB]">
+              <Flame className="w-4 h-4 text-[#DFB94E]" aria-hidden="true" />
+              <span>Most action</span>
             </h2>
             <button
               type="button"
               onClick={onGoToFeed}
-              className="text-[10px] font-mono text-[#38BDF8] hover:text-sky-300"
+              className="text-[13px] font-semibold text-[#38BDF8] hover:text-sky-200 transition-[color] duration-150"
             >
-              All Heat →
+              All heat
             </button>
           </div>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-[#1C2A44]/85">
             {mostActionItems.map((item) => {
               const { game, totalActionChips, hottestLabel, hottestPct, leftPct, metaRight, isLocked } = item;
               const [awayP, awayS] = getTeamColors(game.league, game.away.fullName, game.away.abbr);
@@ -352,73 +358,70 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
                   key={game.id}
                   type="button"
                   onClick={() => onOpenExposure(game)}
-                  className="w-full bg-[#131E33] border border-[#1E2E4A] hover:border-[#38BDF8]/60 rounded-xl px-3 py-2.5 text-left transition-colors active:scale-[0.99] space-y-2"
+                  className="w-full px-4 py-3 text-left hover:bg-white/[0.025] transition-[background-color] duration-150 ease-snappy space-y-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DFB94E]"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <span className="inline-flex items-center -space-x-1.5 shrink-0">
-                        <TeamSportIcon league={game.league} teamName={game.away.fullName} primaryColor={awayP} secondaryColor={awayS} size={18} />
-                        <TeamSportIcon league={game.league} teamName={game.home.fullName} primaryColor={homeP} secondaryColor={homeS} size={18} />
+                        <TeamSportIcon league={game.league} teamName={game.away.fullName} primaryColor={awayP} secondaryColor={awayS} size={20} />
+                        <TeamSportIcon league={game.league} teamName={game.home.fullName} primaryColor={homeP} secondaryColor={homeS} size={20} />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-white font-mono tabular-nums truncate">
+                        <div className="text-[14px] font-semibold text-[#F4F7FB] font-mono tabular-nums truncate">
                           {isLocked && game.score
-                            ? `${game.away.abbr} ${game.score.away} – ${game.home.abbr} ${game.score.home}`
+                            ? `${game.away.abbr} ${game.score.away} - ${game.home.abbr} ${game.score.home}`
                             : `${game.away.abbr} @ ${game.home.abbr}`}
                         </div>
-                        <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400 tabular-nums">
+                        <div className="flex items-center gap-1.5 text-[12px] font-mono text-[#A7B6CC] tabular-nums">
                           {game.status === 'LIVE' ? (
-                            <span className="inline-flex items-center gap-1 text-[#22C55E] font-bold">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse" />
-                              <span>LIVE</span>
-                            </span>
+                            <span className="text-[#22C55E] font-semibold">Live</span>
                           ) : game.status === 'FINAL' ? (
-                            <span className="font-bold text-slate-300">FINAL</span>
+                            <span className="font-semibold text-[#D8E2F0]">Final</span>
                           ) : (
                             <span className="text-[#38BDF8] font-semibold">{game.league}</span>
                           )}
-                          <span aria-hidden="true">·</span>
+                          <span className="text-[#314569]" aria-hidden="true">·</span>
                           <span>{isLocked ? game.liveNote : game.startTimeLabel}</span>
-                          <span aria-hidden="true">·</span>
+                          <span className="text-[#314569]" aria-hidden="true">·</span>
                           <span>{metaRight}</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0 font-mono tabular-nums">
+                    <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
                       <div className="text-right">
-                        <div className="text-xs font-bold text-[#D4AF37]">
+                        <div className="text-[14px] font-bold text-[#DFB94E]">
                           {formatCompactFlow(totalActionChips)}
                         </div>
-                        <div className="text-[9px] text-slate-400 uppercase tracking-wide">
+                        <div className="font-sans text-[12px] text-[#8093B0]">
                           action
                         </div>
                       </div>
                       {isLocked ? (
-                        <BarChart3 className="w-3.5 h-3.5 text-[#38BDF8] ml-0.5" aria-hidden="true" />
+                        <BarChart3 className="w-4 h-4 text-[#38BDF8]" aria-hidden="true" />
                       ) : (
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                        <ChevronRight className="w-4 h-4 text-[#8093B0]" aria-hidden="true" />
                       )}
                     </div>
                   </div>
 
                   {/* Hottest Line & Anonymous Split Bar */}
-                  <div className="space-y-1">
-                    <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-[#0A1120]">
+                  <div className="space-y-1.5">
+                    <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-[#070B14]">
                       <div
-                        className="h-full bg-[#38BDF8] transition-all duration-300"
+                        className="h-full bg-[#38BDF8] transition-[width] duration-[220ms] ease-snappy"
                         style={{ width: `${leftPct}%` }}
                       />
                       <div
-                        className="h-full bg-[#D4AF37] transition-all duration-300"
+                        className="h-full bg-[#DFB94E] transition-[width] duration-[220ms] ease-snappy"
                         style={{ width: `${Math.max(0, 100 - leftPct)}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[10px] font-mono tabular-nums">
-                      <span className="text-slate-300 truncate">
-                        Hot side: <strong className="text-white">{hottestLabel}</strong>
+                    <div className="flex items-center justify-between text-[12px] font-mono tabular-nums">
+                      <span className="font-sans text-[#A7B6CC] truncate">
+                        Hot side: <strong className="text-[#F4F7FB] font-semibold">{hottestLabel}</strong>
                       </span>
-                      <span className="text-[#38BDF8] font-bold shrink-0 ml-2">
+                      <span className="text-[#38BDF8] font-semibold shrink-0 ml-2">
                         {hottestPct}% chips
                       </span>
                     </div>
@@ -430,17 +433,20 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
         </section>
       )}
 
-      {/* 4. Anonymous Tape Preview */}
-      <section aria-label="Anonymous Live Bet Feed Preview" className="bg-[#131E33] border border-[#1E2E4A] rounded-xl overflow-hidden">
-        <div className="px-3 py-2 bg-[#0F182A] border-b border-[#1E2E4A] flex items-center justify-between gap-2">
+      {/* 4. Anonymous Tape Preview (Mobile only; Desktop uses persistent right rail) */}
+      <section
+        aria-label="Anonymous live bet feed preview"
+        className="lg:hidden bg-[#111B2E] border border-[#1C2A44] rounded-2xl overflow-hidden surface-elevated"
+      >
+        <div className="px-4 py-3 bg-[#0C1526] border-b border-[#1C2A44] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Radio
-              className={`w-3.5 h-3.5 shrink-0 ${isFeedPaused ? 'text-slate-500' : 'text-[#22C55E]'}`}
+              className={`w-4 h-4 shrink-0 ${isFeedPaused ? 'text-[#8093B0]' : 'text-[#22C55E]'}`}
               aria-hidden="true"
             />
-            <span className="font-display text-sm font-bold uppercase tracking-wide text-white leading-none truncate">
-              Anonymous Tape
-            </span>
+            <h2 className="text-[15px] font-bold tracking-[-0.015em] text-[#F4F7FB] leading-none truncate">
+              Anonymous tape
+            </h2>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -448,7 +454,7 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
               type="button"
               onClick={onToggleFeedPause}
               aria-label={isFeedPaused ? 'Resume feed' : 'Pause feed'}
-              className="h-7 px-2 rounded-md border border-[#243656] bg-[#131E33] text-[10px] font-mono text-slate-300 hover:text-white inline-flex items-center gap-1"
+              className="h-8 px-2.5 rounded-lg border border-[#2A3E63] bg-[#09101E] text-[12px] font-mono text-[#D8E2F0] hover:text-white inline-flex items-center gap-1 transition-[border-color,color] duration-150 ease-snappy"
             >
               {isFeedPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
               <span>{isFeedPaused ? 'Paused' : 'Live'}</span>
@@ -456,39 +462,53 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
             <button
               type="button"
               onClick={onGoToFeed}
-              className="h-7 px-2 rounded-md text-[11px] font-semibold text-[#38BDF8] hover:text-sky-300 whitespace-nowrap"
+              className="h-8 px-2 rounded-lg text-[13px] font-semibold text-[#38BDF8] hover:text-sky-200 whitespace-nowrap transition-[color] duration-150"
             >
-              Full Tape
+              Full tape
             </button>
           </div>
         </div>
 
-        <div className="divide-y divide-[#1E2E4A]/70">
-          {liveFeed.slice(0, 3).map((entry) => (
-            <div
-              key={entry.id}
-              className={`px-3 py-2 flex items-center justify-between gap-2 ${
-                entry.isUserJustPlaced ? 'bg-[#D4AF37]/10' : ''
-              }`}
-            >
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-white truncate">
-                  {entry.sideLabel}
-                </div>
-                <div className="text-[10px] font-mono text-slate-400 tabular-nums">
-                  {entry.league} · {entry.gameShort} · {entry.timestamp}
-                </div>
-              </div>
-              <div className="text-right font-mono tabular-nums shrink-0">
-                <div className={`text-xs font-bold ${entry.isUserJustPlaced ? 'text-[#D4AF37]' : entry.chips >= 3000 ? 'text-[#22C55E]' : 'text-white'}`}>
-                  {formatChips(entry.chips)}
-                </div>
-                <div className="text-[10px] text-slate-400">
-                  {formatAmericanOdds(entry.odds)}
-                </div>
-              </div>
+        <div className="divide-y divide-[#1C2A44]/80">
+          {liveFeed.length === 0 ? (
+            <div className="px-4 py-6 text-center text-[13px] text-[#8093B0]">
+              Anonymous order flow appears here as wagers are placed.
             </div>
-          ))}
+          ) : (
+            liveFeed.slice(0, 3).map((entry) => (
+              <div
+                key={entry.id}
+                className={`px-4 py-2.5 flex items-center justify-between gap-2 ${
+                  entry.isUserJustPlaced ? 'bg-[#DFB94E]/10' : ''
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="text-[13px] font-semibold text-[#F4F7FB] truncate">
+                    {entry.sideLabel}
+                  </div>
+                  <div className="text-[12px] font-mono text-[#8093B0] tabular-nums">
+                    <span className="text-[#38BDF8]">{entry.league}</span> · {entry.gameShort} · {entry.timestamp}
+                  </div>
+                </div>
+                <div className="text-right font-mono tabular-nums shrink-0">
+                  <div
+                    className={`text-[13px] font-bold ${
+                      entry.isUserJustPlaced
+                        ? 'text-[#DFB94E]'
+                        : entry.chips >= 3000
+                        ? 'text-[#22C55E]'
+                        : 'text-[#F4F7FB]'
+                    }`}
+                  >
+                    {formatChips(entry.chips)}
+                  </div>
+                  <div className="text-[12px] text-[#A7B6CC]">
+                    {formatAmericanOdds(entry.odds)}
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </section>
     </div>

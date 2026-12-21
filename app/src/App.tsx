@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, Pause, Play, Radio, Receipt, X } from 'lucide-react';
 import { AuthModal, AuthModalMode } from './components/AuthModal';
 import { BetSlipPanel } from './components/BetSlipPanel';
 import { FieldExposureSheet } from './components/FieldExposureSheet';
 import { LeaderboardView } from './components/LeaderboardView';
-import { buildLeagueTabsForSlate } from './components/LeagueFilterBar';
+import { buildLeagueTabsForSlate, LeagueFilterBar } from './components/LeagueFilterBar';
 import { MobileBottomDock } from './components/MobileBottomDock';
 import { PicksAndFeedView } from './components/PicksAndFeedView';
 import { RoyaleHubView } from './components/RoyaleHubView';
@@ -17,6 +17,7 @@ import {
   DEFAULT_STAKE,
   formatAmericanOdds,
   formatChips,
+  formatShortChips,
   getMarketKey,
   getSelectionDetails,
   getSelectionKey,
@@ -1120,16 +1121,20 @@ export default function App() {
   const mainBottomPaddingClass =
     activeTab === 'BOARD'
       ? betSlip.length > 0
-        ? 'pb-[calc(198px+env(safe-area-inset-bottom,0px))]'
-        : 'pb-[calc(146px+env(safe-area-inset-bottom,0px))]'
+        ? 'pb-[calc(204px+env(safe-area-inset-bottom,0px))] lg:pb-12'
+        : 'pb-[calc(152px+env(safe-area-inset-bottom,0px))] lg:pb-12'
       : betSlip.length > 0
-      ? 'pb-[calc(136px+env(safe-area-inset-bottom,0px))]'
-      : 'pb-[calc(84px+env(safe-area-inset-bottom,0px))]';
+      ? 'pb-[calc(140px+env(safe-area-inset-bottom,0px))] lg:pb-12'
+      : 'pb-[calc(88px+env(safe-area-inset-bottom,0px))] lg:pb-12';
+
+  const desktopDeploymentPct =
+    minDeployment > 0 ? Math.min(100, Math.round((userTotalWagered / minDeployment) * 100)) : 100;
+  const desktopClearedMin = userTotalWagered >= minDeployment;
 
   return (
-    <div className="min-h-screen bg-[#060A13] text-[#F1F5F9]">
-      {/* Centered 430px Mobile-First App Shell */}
-      <div className="max-w-[430px] mx-auto min-h-screen bg-[#0A1120] sm:border-x sm:border-[#1E2E4A] flex flex-col relative">
+    <div className="min-h-screen bg-[#070B14] text-[#F4F7FB] overflow-x-clip">
+      {/* Mobile-First 430px Shell expanding to a 2-Column Trading Workspace on Desktop */}
+      <div className="max-w-[430px] lg:max-w-none mx-auto min-h-screen bg-[#0C1322] lg:bg-transparent sm:border-x sm:border-[#1C2A44] lg:border-x-0 flex flex-col relative">
         <TopNavHeader
           totalStack={userTotalStack}
           availableChips={userAvailableChips}
@@ -1138,6 +1143,10 @@ export default function App() {
           burnedChips={userBurnedChips}
           minDeployment={minDeployment}
           isAuthenticated={Boolean(session)}
+          activeTab={activeTab}
+          betSlipCount={betSlip.length}
+          onSelectTab={(tab) => navigateWithHistory({ tab })}
+          onOpenSlip={handleOpenSlipDrawer}
           canGoBack={canGoBack}
           onGoBack={handleGoBack}
           onGoHome={() => navigateWithHistory({ tab: 'HUB' })}
@@ -1149,11 +1158,11 @@ export default function App() {
         />
 
         {!isSupabaseConfigured && (
-          <div className="px-3 pt-2.5">
-            <div className="px-3 py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/12 text-amber-200 text-xs flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
+          <div className="max-w-[1180px] w-full mx-auto px-3 lg:px-6 pt-3">
+            <div className="px-3.5 py-2.5 rounded-xl border border-[#FBBF24]/40 bg-[#FBBF24]/10 text-[#FDE68A] text-[13px] flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#FBBF24]" aria-hidden="true" />
               <span className="leading-snug">
-                Supabase env vars not set. Copy <code>.env.example</code> to <code>.env</code> with{' '}
+                Supabase environment variables are not set. Copy <code>.env.example</code> to <code>.env</code> with{' '}
                 <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>.
               </span>
             </div>
@@ -1161,15 +1170,15 @@ export default function App() {
         )}
 
         {feedbackBanner && (
-          <div className="px-3 pt-2.5">
+          <div className="max-w-[1180px] w-full mx-auto px-3 lg:px-6 pt-3">
             <div
               role={feedbackBanner.tone === 'warning' ? 'alert' : 'status'}
-              className={`px-3 py-2.5 rounded-xl border text-xs flex items-start justify-between gap-2 ${
+              className={`px-3.5 py-2.5 rounded-xl border text-[13px] flex items-start justify-between gap-2.5 ${
                 feedbackBanner.tone === 'success'
-                  ? 'bg-[#22C55E]/12 border-[#22C55E]/40 text-emerald-200'
+                  ? 'bg-[#22C55E]/12 border-[#22C55E]/40 text-emerald-100'
                   : feedbackBanner.tone === 'warning'
-                  ? 'bg-amber-500/12 border-amber-500/40 text-amber-200'
-                  : 'bg-[#38BDF8]/12 border-[#38BDF8]/40 text-sky-200'
+                  ? 'bg-[#FBBF24]/12 border-[#FBBF24]/40 text-amber-100'
+                  : 'bg-[#38BDF8]/12 border-[#38BDF8]/40 text-sky-100'
               }`}
             >
               <div className="flex items-start gap-2 min-w-0">
@@ -1184,102 +1193,277 @@ export default function App() {
                 type="button"
                 onClick={() => setFeedbackBanner(null)}
                 aria-label="Dismiss notification"
-                className="p-0.5 rounded text-current/70 hover:text-current shrink-0"
+                className="p-0.5 rounded text-current/70 hover:text-current shrink-0 transition-[color] duration-150"
               >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
         )}
 
-        <main className={`flex-1 px-3 pt-3 ${mainBottomPaddingClass}`}>
-          {loading ? (
-            <div className="py-16 text-center text-xs font-mono text-slate-400">
-              Loading live tournament slate...
-            </div>
-          ) : (
-            <>
-              {activeTab === 'HUB' && (
-                <RoyaleHubView
-                  games={visibleGames}
-                  nextUpcomingGame={visibleGames.find((g) => g.status === 'UPCOMING') ?? null}
-                  liveFeed={liveFeed}
-                  openGameHeatByGame={openGameHeatByGame}
-                  allExposedPicks={allLockedPicks}
-                  isFeedPaused={isFeedPaused}
-                  onToggleFeedPause={handleToggleFeedPause}
-                  userRow={userRow}
-                  leaderRow={leaderRow}
-                  totalPlayers={leaderboard.length}
-                  clearedCount={clearedCount}
-                  isSettled={isSettled}
-                  entryFeeCents={contest?.entry_fee_cents ?? 0}
-                  minDeployment={minDeployment}
-                  canEnterContest={canEnterContest}
-                  enteringContest={enteringContest}
-                  onEnterContest={handleEnterContest}
-                  fieldEntryCountByGame={fieldEntryCountByGame}
-                  onGoToBoard={(league = 'ALL') =>
-                    navigateWithHistory({ tab: 'BOARD', league })
-                  }
-                  onGoToFeed={() =>
-                    navigateWithHistory({ tab: 'PICKS', picksSubTab: 'FEED' })
-                  }
-                  onGoToMySlip={() =>
-                    navigateWithHistory({ tab: 'PICKS', picksSubTab: 'OPEN' })
-                  }
-                  onGoToStandings={() => navigateWithHistory({ tab: 'LEADERBOARD' })}
-                  onOpenExposure={(game) => setExposureGameId(game.id)}
-                />
-              )}
-
-              {activeTab === 'BOARD' && (
-                <SportsbookBoard
-                  games={visibleGames}
-                  selectedLeague={selectedLeague}
-                  setSelectedLeague={(league) => navigateWithHistory({ league })}
-                  betSlip={betSlip}
-                  userPicks={boardLockedPicks}
-                  fieldEntryCountByGame={fieldEntryCountByGame}
-                  openGameHeatByGame={openGameHeatByGame}
-                  onToggleSelection={handleToggleSelection}
-                  onOpenExposure={(game) => setExposureGameId(game.id)}
-                />
-              )}
-
-              {activeTab === 'PICKS' && (
-                <PicksAndFeedView
-                  userPicks={userPicks}
-                  liveFeed={liveFeed}
-                  openGameHeat={openGameHeat}
-                  isFeedPaused={isFeedPaused}
-                  onToggleFeedPause={handleToggleFeedPause}
-                  subTab={picksSubTab}
-                  setSubTab={(sub) => navigateWithHistory({ picksSubTab: sub })}
-                  onGoToBoard={() => navigateWithHistory({ tab: 'BOARD', league: 'ALL' })}
-                />
-              )}
-
-              {activeTab === 'LEADERBOARD' && (
-                leaderboard.length > 0 ? (
-                  <LeaderboardView
-                    leaderboard={leaderboard}
-                    pastResults={pastResults}
+        <div className="flex-1 w-full max-w-[1180px] mx-auto px-3 lg:px-6 pt-3.5 lg:pt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 lg:items-start">
+          <main className={`min-w-0 ${mainBottomPaddingClass}`}>
+            {loading ? (
+              <div className="py-16 text-center text-[13px] font-mono text-[#A7B6CC]">
+                Loading live tournament slate...
+              </div>
+            ) : (
+              <>
+                {activeTab === 'HUB' && (
+                  <RoyaleHubView
+                    games={visibleGames}
+                    nextUpcomingGame={visibleGames.find((g) => g.status === 'UPCOMING') ?? null}
+                    liveFeed={liveFeed}
+                    openGameHeatByGame={openGameHeatByGame}
+                    allExposedPicks={allLockedPicks}
+                    isFeedPaused={isFeedPaused}
+                    onToggleFeedPause={handleToggleFeedPause}
+                    userRow={userRow}
+                    leaderRow={leaderRow}
+                    totalPlayers={leaderboard.length}
+                    clearedCount={clearedCount}
                     isSettled={isSettled}
                     entryFeeCents={contest?.entry_fee_cents ?? 0}
+                    minDeployment={minDeployment}
+                    canEnterContest={canEnterContest}
+                    enteringContest={enteringContest}
+                    onEnterContest={handleEnterContest}
+                    fieldEntryCountByGame={fieldEntryCountByGame}
+                    onGoToBoard={(league = 'ALL') =>
+                      navigateWithHistory({ tab: 'BOARD', league })
+                    }
+                    onGoToFeed={() =>
+                      navigateWithHistory({ tab: 'PICKS', picksSubTab: 'FEED' })
+                    }
+                    onGoToMySlip={() =>
+                      navigateWithHistory({ tab: 'PICKS', picksSubTab: 'OPEN' })
+                    }
+                    onGoToStandings={() => navigateWithHistory({ tab: 'LEADERBOARD' })}
+                    onOpenExposure={(game) => setExposureGameId(game.id)}
                   />
-                ) : (
-                  <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl p-8 text-center space-y-2">
-                    <p className="text-sm font-semibold text-white">No entries yet</p>
-                    <p className="text-xs text-slate-400">
-                      Enter today’s free-to-play slate to claim your 20,000-chip stack.
-                    </p>
+                )}
+
+                {activeTab === 'BOARD' && (
+                  <div className="space-y-3.5">
+                    <div className="hidden lg:block">
+                      <LeagueFilterBar
+                        leagueTabs={leagueTabs}
+                        selectedLeague={selectedLeague}
+                        onSelectLeague={(league) => navigateWithHistory({ league })}
+                        variant="inline"
+                      />
+                    </div>
+                    <SportsbookBoard
+                      games={visibleGames}
+                      selectedLeague={selectedLeague}
+                      setSelectedLeague={(league) => navigateWithHistory({ league })}
+                      betSlip={betSlip}
+                      userPicks={boardLockedPicks}
+                      fieldEntryCountByGame={fieldEntryCountByGame}
+                      openGameHeatByGame={openGameHeatByGame}
+                      onToggleSelection={handleToggleSelection}
+                      onOpenExposure={(game) => setExposureGameId(game.id)}
+                    />
                   </div>
-                )
-              )}
-            </>
-          )}
-        </main>
+                )}
+
+                {activeTab === 'PICKS' && (
+                  <PicksAndFeedView
+                    userPicks={userPicks}
+                    liveFeed={liveFeed}
+                    openGameHeat={openGameHeat}
+                    isFeedPaused={isFeedPaused}
+                    onToggleFeedPause={handleToggleFeedPause}
+                    subTab={picksSubTab}
+                    setSubTab={(sub) => navigateWithHistory({ picksSubTab: sub })}
+                    onGoToBoard={() => navigateWithHistory({ tab: 'BOARD', league: 'ALL' })}
+                  />
+                )}
+
+                {activeTab === 'LEADERBOARD' && (
+                  leaderboard.length > 0 ? (
+                    <LeaderboardView
+                      leaderboard={leaderboard}
+                      pastResults={pastResults}
+                      isSettled={isSettled}
+                      entryFeeCents={contest?.entry_fee_cents ?? 0}
+                    />
+                  ) : (
+                    <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl p-8 text-center space-y-2 surface-elevated">
+                      <p className="text-[15px] font-semibold text-[#F4F7FB]">No entries yet</p>
+                      <p className="text-[13px] text-[#A7B6CC]">
+                        Enter today’s free-to-play slate to claim your 20,000-chip stack.
+                      </p>
+                    </div>
+                  )
+                )}
+              </>
+            )}
+          </main>
+
+          {/* Persistent Desktop Utility Rail: Queued Slip, Stack Telemetry & Live Order Flow */}
+          <aside
+            aria-label="Desk status and live order flow"
+            className="hidden lg:flex flex-col gap-4 sticky top-[110px] pb-10"
+          >
+            {/* Active Bet Slip Quick Card */}
+            {betSlip.length > 0 && (
+              <div className="bg-[#111B2E] border border-[#DFB94E]/45 rounded-2xl p-4 space-y-3 surface-elevated">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Receipt className="w-4 h-4 text-[#DFB94E]" aria-hidden="true" />
+                    <h2 className="text-[14px] font-bold text-[#F4F7FB]">
+                      Queued bet slip
+                    </h2>
+                  </div>
+                  <span className="font-mono text-[12px] font-bold text-[#DFB94E] tabular-nums">
+                    {betSlip.length} {betSlip.length === 1 ? 'pick' : 'picks'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[13px] font-mono tabular-nums text-[#A7B6CC]">
+                  <span className="font-sans">Total stake</span>
+                  <strong className="text-[#F4F7FB]">
+                    {formatChips(slipValidation.totalSlipStake)} chips
+                  </strong>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOpenSlipDrawer}
+                  className="w-full h-10 rounded-xl bg-[#DFB94E] hover:bg-[#EACA6B] text-[#070B14] font-bold text-[13px] transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.98]"
+                >
+                  Review and place wager
+                </button>
+              </div>
+            )}
+
+            {/* Stack & Minimum Deployment Desk Card */}
+            <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl p-4 space-y-3 surface-elevated">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-[14px] font-bold text-[#F4F7FB]">
+                  Stack and deployment
+                </h2>
+                <span className="font-mono text-[12px] text-[#A7B6CC] tabular-nums">
+                  {contest && contest.entry_fee_cents > 0 ? 'Paid' : 'Free-to-play'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 divide-x divide-[#1C2A44] bg-[#09101E] border border-[#1C2A44] rounded-xl py-2.5 text-center font-mono tabular-nums">
+                <div className="px-2">
+                  <div className="font-sans text-[12px] text-[#8093B0]">Total</div>
+                  <div className="text-[14px] font-bold text-[#F4F7FB] mt-0.5">
+                    {formatShortChips(userTotalStack)}
+                  </div>
+                </div>
+                <div className="px-2">
+                  <div className="font-sans text-[12px] text-[#8093B0]">Avail</div>
+                  <div className="text-[14px] font-bold text-[#22C55E] mt-0.5">
+                    {formatShortChips(userAvailableChips)}
+                  </div>
+                </div>
+                <div className="px-2">
+                  <div className="font-sans text-[12px] text-[#8093B0]">Pending</div>
+                  <div className="text-[14px] font-bold text-[#38BDF8] mt-0.5">
+                    {formatShortChips(userPendingChips)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[12px] font-mono tabular-nums">
+                  <span className="font-sans text-[#A7B6CC]">12k minimum progress</span>
+                  <span className={desktopClearedMin ? 'text-[#22C55E] font-semibold' : 'text-[#FBBF24] font-semibold'}>
+                    {formatChips(userTotalWagered)} / {formatChips(minDeployment)}
+                  </span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-[#152238] border border-[#243658] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-[width,background-color] duration-[220ms] ease-snappy ${
+                      desktopClearedMin ? 'bg-[#22C55E]' : 'bg-[#FBBF24]'
+                    }`}
+                    style={{ width: `${desktopDeploymentPct}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Live Anonymous Order Flow Rail (hidden when already viewing full Order Flow tab) */}
+            {!(activeTab === 'PICKS' && picksSubTab === 'FEED') && (
+              <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl overflow-hidden surface-elevated">
+              <div className="px-4 py-3 bg-[#0C1526] border-b border-[#1C2A44] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Radio
+                    className={`w-4 h-4 shrink-0 ${isFeedPaused ? 'text-[#8093B0]' : 'text-[#22C55E]'}`}
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-[14px] font-bold text-[#F4F7FB] truncate">
+                    Anonymous tape
+                  </h2>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleToggleFeedPause}
+                    aria-label={isFeedPaused ? 'Resume live tape' : 'Pause live tape'}
+                    className="h-7 px-2.5 rounded-lg border border-[#2A3E63] bg-[#09101E] text-[12px] font-mono text-[#D8E2F0] hover:text-white hover:border-[#38BDF8]/60 inline-flex items-center gap-1 transition-[border-color,color] duration-150 ease-snappy"
+                  >
+                    {isFeedPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+                    <span>{isFeedPaused ? 'Paused' : 'Live'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateWithHistory({ tab: 'PICKS', picksSubTab: 'FEED' })}
+                    className="h-7 px-2 rounded-lg text-[12px] font-semibold text-[#38BDF8] hover:text-sky-200 transition-[color] duration-150"
+                  >
+                    Full
+                  </button>
+                </div>
+              </div>
+
+              <div className="divide-y divide-[#1C2A44]/80 max-h-[360px] overflow-y-auto">
+                {liveFeed.length === 0 ? (
+                  <div className="px-4 py-6 text-center text-[13px] text-[#8093B0]">
+                    Order flow appears here as wagers are placed.
+                  </div>
+                ) : (
+                  liveFeed.slice(0, 7).map((feedItem) => (
+                    <div
+                      key={feedItem.id}
+                      className={`px-4 py-2.5 flex items-center justify-between gap-2 ${
+                        feedItem.isUserJustPlaced ? 'bg-[#DFB94E]/10' : ''
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-[#F4F7FB] truncate">
+                          {feedItem.sideLabel}
+                        </div>
+                        <div className="text-[12px] font-mono text-[#8093B0] tabular-nums truncate">
+                          <span className="text-[#38BDF8]">{feedItem.league}</span> · {feedItem.gameShort} · {feedItem.timestamp}
+                        </div>
+                      </div>
+                      <div className="text-right font-mono tabular-nums shrink-0">
+                        <div
+                          className={`text-[13px] font-bold ${
+                            feedItem.isUserJustPlaced
+                              ? 'text-[#DFB94E]'
+                              : feedItem.chips >= 3000
+                              ? 'text-[#22C55E]'
+                              : 'text-[#F4F7FB]'
+                          }`}
+                        >
+                          {formatChips(feedItem.chips)}
+                        </div>
+                        <div className="text-[12px] text-[#A7B6CC]">
+                          {formatAmericanOdds(feedItem.odds)}
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+            )}
+          </aside>
+        </div>
 
         <MobileBottomDock
           activeTab={activeTab}

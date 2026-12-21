@@ -36,12 +36,14 @@ interface LeagueFilterBarProps {
   leagueTabs: LeagueTabItem[];
   selectedLeague: League | 'ALL';
   onSelectLeague: (league: League | 'ALL') => void;
+  variant?: 'dock' | 'inline';
 }
 
 export const LeagueFilterBar: React.FC<LeagueFilterBarProps> = ({
   leagueTabs,
   selectedLeague,
   onSelectLeague,
+  variant = 'dock',
 }) => {
   const { scrollRef: leagueScrollRef, dragHandlers: leagueDragHandlers } =
     useDragToScroll<HTMLDivElement>();
@@ -60,14 +62,21 @@ export const LeagueFilterBar: React.FC<LeagueFilterBarProps> = ({
     }
   }, [selectedLeague]);
 
+  const wrapperClasses =
+    variant === 'inline'
+      ? 'bg-[#0C1322] border border-[#1C2A44] rounded-xl p-1'
+      : 'bg-[#0A101D]/95 backdrop-blur-md border-t border-[#1C2A44] px-2.5 py-2';
+
   return (
-    <div className="bg-[#0A1120]/95 backdrop-blur-md border-t border-[#1E2E4A] px-2 py-1.5">
+    <div className={wrapperClasses}>
       <div
         ref={leagueScrollRef}
         role="tablist"
         aria-label="League filter"
         {...leagueDragHandlers}
-        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing select-none"
+        className={`flex items-center overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing select-none ${
+          variant === 'inline' ? 'gap-1' : 'gap-1.5'
+        }`}
       >
         {leagueTabs.map(({ league, count }) => {
           const active = selectedLeague === league;
@@ -84,15 +93,24 @@ export const LeagueFilterBar: React.FC<LeagueFilterBarProps> = ({
               aria-selected={active}
               disabled={isEmpty}
               onClick={() => onSelectLeague(league)}
-              className={`min-h-[44px] px-3.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 flex items-center justify-center active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+              className={`min-h-[40px] px-3.5 py-1.5 text-[13px] font-semibold rounded-lg transition-[background-color,border-color,color,transform] duration-150 ease-snappy whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E] ${
                 active
-                  ? 'bg-[#D4AF37] border-[#E5C158] text-[#0A1120] font-bold'
+                  ? 'bg-[#DFB94E] text-[#070B14] font-bold shadow-[0_2px_10px_-2px_rgba(223,185,78,0.45)]'
                   : isEmpty
-                  ? 'bg-[#0A1120] border-[#192338] text-[#4B5B78] opacity-55 cursor-default'
-                  : 'bg-[#131E33] border-[#1E2E4A] text-slate-100 hover:text-white hover:border-[#38BDF8]/50'
+                  ? 'text-[#556684] opacity-55 cursor-default'
+                  : variant === 'inline'
+                  ? 'text-[#A7B6CC] hover:text-[#F4F7FB] hover:bg-[#111B2E]'
+                  : 'bg-[#111B2E] border border-[#1C2A44] text-[#D8E2F0] hover:text-white hover:border-[#2A3E63]'
               }`}
             >
-              {league === 'ALL' ? `All (${count})` : `${league} (${count})`}
+              <span>{league === 'ALL' ? 'All' : league}</span>
+              <span
+                className={`font-mono text-[12px] tabular-nums ${
+                  active ? 'text-[#070B14]/75 font-bold' : 'text-[#8093B0]'
+                }`}
+              >
+                {count}
+              </span>
             </button>
           );
         })}

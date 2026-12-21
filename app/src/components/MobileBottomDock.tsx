@@ -74,22 +74,22 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
 
   return (
     <>
-      {/* Fixed Bottom Navigation Dock Constrained to 430px Shell */}
-      <div className="fixed bottom-0 inset-x-0 z-40 pointer-events-none">
+      {/* Fixed Bottom Navigation Dock (Mobile / Tablet only; Desktop uses TopNavHeader) */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none">
         <div className="max-w-[430px] mx-auto pointer-events-auto flex flex-col">
           {/* Queued Betslip Action Strip */}
           {betSlipCount > 0 && (
-            <div className="relative z-30 bg-[#131E33]/95 backdrop-blur-md border-t border-[#D4AF37]/45 px-4 py-2 flex items-center justify-between gap-3">
+            <div className="relative z-30 bg-[#111B2E]/96 backdrop-blur-md border-t border-[#DFB94E]/45 px-3.5 py-2 flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={onOpenSlip}
-                className="flex items-center gap-2 text-left min-w-0 flex-1 min-h-[36px]"
+                className="flex items-center gap-2 text-left min-w-0 flex-1 min-h-[38px]"
               >
-                <Receipt className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                <div className="truncate text-xs">
-                  <span className="font-semibold text-white">Bet Slip</span>
-                  <span className="text-slate-400 mx-1.5">·</span>
-                  <span className="font-mono font-semibold text-[#D4AF37] tabular-nums">
+                <Receipt className="w-4 h-4 text-[#DFB94E] shrink-0" aria-hidden="true" />
+                <div className="truncate text-[13px]">
+                  <span className="font-semibold text-[#F4F7FB]">Bet slip</span>
+                  <span className="text-[#8093B0] mx-1.5">·</span>
+                  <span className="font-mono font-semibold text-[#DFB94E] tabular-nums">
                     {betSlipCount} {betSlipCount === 1 ? 'pick' : 'picks'} · {formatChips(totalSlipStake)}
                   </span>
                 </div>
@@ -98,28 +98,29 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               <button
                 type="button"
                 onClick={onOpenSlip}
-                className="px-3.5 py-1.5 rounded-lg bg-[#D4AF37] text-[#0A1120] font-bold text-xs hover:bg-[#E5C158] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                className="h-9 px-3.5 rounded-lg bg-[#DFB94E] text-[#070B14] font-bold text-[13px] hover:bg-[#EACA6B] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-snappy whitespace-nowrap shrink-0"
               >
-                Open Slip
+                Open slip
               </button>
             </div>
           )}
 
-          {/* One-Handed League Filter Bar (BOARD tab only) */}
+          {/* One-Handed League Filter Bar (BOARD tab only on mobile) */}
           {activeTab === 'BOARD' && (
             <div className="relative z-30">
               <LeagueFilterBar
                 leagueTabs={leagueTabs}
                 selectedLeague={selectedLeague}
                 onSelectLeague={onSelectLeague}
+                variant="dock"
               />
             </div>
           )}
 
           {/* 4-Tab Sticky Bottom Navigation Bar */}
           <nav
-            aria-label="Primary Bottom Navigation"
-            className="relative z-40 bg-[#0D1628]/95 backdrop-blur-md border-t border-[#1E2E4A] grid grid-cols-4 items-center min-h-[60px] pb-safe"
+            aria-label="Primary bottom navigation"
+            className="relative z-40 bg-[#0A101D]/96 backdrop-blur-md border-t border-[#1C2A44] grid grid-cols-4 items-center min-h-[62px] pb-safe"
           >
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -129,22 +130,22 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative min-h-[60px] h-full flex flex-col items-center justify-center gap-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D4AF37] ${
-                    isActive ? 'text-[#D4AF37]' : 'text-slate-400 hover:text-slate-200'
+                  className={`relative min-h-[62px] h-full flex flex-col items-center justify-center gap-1 transition-[color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DFB94E] ${
+                    isActive ? 'text-[#DFB94E]' : 'text-[#8093B0] hover:text-[#D8E2F0]'
                   }`}
                 >
                   {isActive && (
-                    <span className="absolute top-0 inset-x-4 h-[2px] bg-[#D4AF37] rounded-b" />
+                    <span className="absolute top-0 inset-x-4 h-[2px] bg-[#DFB94E] rounded-b-full" />
                   )}
                   <div className="relative">
                     <Icon className="w-5 h-5" aria-hidden="true" />
                     {tab.badge && tab.badge > 0 ? (
-                      <span className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#D4AF37] text-[#0A1120] font-mono text-[10px] font-extrabold flex items-center justify-center tabular-nums shadow-sm">
+                      <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DFB94E] text-[#070B14] font-mono text-[11px] font-bold flex items-center justify-center tabular-nums">
                         {tab.badge}
                       </span>
                     ) : null}
                   </div>
-                  <span className="text-[11px] font-semibold tracking-tight">
+                  <span className="text-[12px] font-semibold leading-none">
                     {tab.label}
                   </span>
                 </button>
@@ -154,76 +155,77 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
         </div>
       </div>
 
-      {/* Settings & Rules Bottom Sheet */}
+      {/* Settings & Rules Sheet (Bottom Sheet on Mobile, Centered Modal on Desktop) */}
       {simSheetOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-end justify-center"
+          className="fixed inset-0 z-50 bg-[#04070E]/80 backdrop-blur-[3px] flex items-end sm:items-center justify-center sm:p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="League Filters and Tournament Settings"
+          aria-label="League filters and tournament rules"
           onClick={() => setSimSheetOpen(false)}
         >
           <div
-            className="w-full max-w-[430px] max-h-[90vh] overflow-y-auto bg-[#131E33] border-t border-x border-[#243656] rounded-t-3xl p-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] space-y-4"
+            className="w-full max-w-[440px] max-h-[90vh] overflow-y-auto bg-[#111B2E] border-t border-x sm:border border-[#2A3E63] rounded-t-3xl sm:rounded-2xl p-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] sm:pb-5 space-y-4 shadow-[0_-18px_48px_rgba(0,0,0,0.65)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-10 h-1.5 rounded-full bg-slate-600 mx-auto" />
+            <div className="w-10 h-1 rounded-full bg-[#3A4F75] mx-auto sm:hidden" />
 
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-bold text-white">
-                  Filters &amp; Tournament Rules
+                <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#F4F7FB]">
+                  Filters and tournament rules
                 </h2>
-                <p className="text-xs text-slate-400">
-                  {contest?.name ?? 'Daily Tournament'} ·{' '}
-                  {contest && contest.entry_fee_cents > 0 ? 'Paid Contest' : 'Free-to-Play'}
+                <p className="text-[13px] text-[#A7B6CC] mt-0.5">
+                  {contest?.name ?? 'Daily tournament'} ·{' '}
+                  {contest && contest.entry_fee_cents > 0 ? 'Paid contest' : 'Free-to-play'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSimSheetOpen(false)}
-                aria-label="Close Settings"
-                className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.06]"
+                aria-label="Close settings"
+                className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-[#A7B6CC] hover:text-white hover:bg-white/[0.06] transition-[color,background-color] duration-150 ease-snappy"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Rules Summary */}
-            <div className="bg-[#0D1628] border border-[#1E2E4A] rounded-xl p-3.5 space-y-2 text-[11px]">
-              <div className="flex items-center gap-1.5 font-semibold text-slate-200">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
-                <span>Core Tournament Rules</span>
+            <div className="bg-[#09101E] border border-[#1C2A44] rounded-xl p-3.5 space-y-2.5 text-[13px]">
+              <div className="flex items-center gap-2 font-semibold text-[#F4F7FB]">
+                <ShieldCheck className="w-4 h-4 text-[#DFB94E]" aria-hidden="true" />
+                <span>Core tournament rules</span>
               </div>
-              <div className="space-y-1 font-mono text-slate-400">
-                <div className="flex justify-between">
-                  <span>Starting stack</span>
-                  <span className="text-white">
+              <div className="space-y-1.5 text-[12px] font-mono tabular-nums text-[#A7B6CC]">
+                <div className="flex justify-between gap-2">
+                  <span className="font-sans">Starting stack</span>
+                  <span className="text-[#F4F7FB] font-semibold">
                     {formatChips(contest?.starting_chips ?? 20000)} chips
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Wager sizing (static)</span>
-                  <span className="text-white">
-                    {formatChips(contest?.min_wager_chips ?? 1000)} – {formatChips(contest?.max_wager_chips ?? 3000)}
+                <div className="flex justify-between gap-2">
+                  <span className="font-sans">Static wager sizing</span>
+                  <span className="text-[#F4F7FB] font-semibold">
+                    {formatChips(contest?.min_wager_chips ?? 1000)} to{' '}
+                    {formatChips(contest?.max_wager_chips ?? 3000)}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Minimum deployment</span>
-                  <span className="text-white">
+                <div className="flex justify-between gap-2">
+                  <span className="font-sans">Minimum deployment</span>
+                  <span className="text-[#F4F7FB] font-semibold">
                     {formatChips(contest?.min_deployment_chips ?? 12000)} chips
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Pricing / rules</span>
-                  <span className="text-white">
+                <div className="flex justify-between gap-2">
+                  <span className="font-sans">Pricing and hedging</span>
+                  <span className="text-[#F4F7FB] font-semibold">
                     {((contest?.vig_pct ?? 0.024) * 100).toFixed(1)}% vig · No hedging
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Format</span>
-                  <span className="text-[#22C55E]">
-                    {contest && contest.entry_fee_cents > 0 ? 'Cash Contest' : 'Free-to-Play · Chips Only'}
+                <div className="flex justify-between gap-2">
+                  <span className="font-sans">Format</span>
+                  <span className="text-[#22C55E] font-semibold">
+                    {contest && contest.entry_fee_cents > 0 ? 'Cash contest' : 'Free-to-play · Chips only'}
                   </span>
                 </div>
               </div>
@@ -231,9 +233,9 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
 
             {/* 3-Column League Filter Checkbox Grid */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-200">Visible Leagues</span>
-                <span className="font-mono text-[11px] text-slate-400">
+              <div className="flex items-center justify-between text-[13px]">
+                <span className="font-semibold text-[#F4F7FB]">Visible leagues</span>
+                <span className="font-mono text-[12px] text-[#A7B6CC] tabular-nums">
                   {activeLeagues.length} / {ALL_LEAGUES.length} shown
                 </span>
               </div>
@@ -248,18 +250,18 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
                       role="checkbox"
                       aria-checked={checked}
                       onClick={() => onToggleLeague(league)}
-                      className={`h-10 px-2.5 rounded-lg border text-xs font-mono font-semibold flex items-center justify-between transition-colors ${
+                      className={`h-10 px-3 rounded-lg border text-[12px] font-mono font-semibold flex items-center justify-between transition-[background-color,border-color,color] duration-150 ease-snappy ${
                         checked
-                          ? 'bg-[#D4AF37]/15 border-[#D4AF37]/60 text-[#D4AF37]'
-                          : 'bg-[#0D1628] border-[#1E2E4A] text-slate-400 hover:text-slate-200'
+                          ? 'bg-[#DFB94E]/14 border-[#DFB94E]/55 text-[#F6E2A1]'
+                          : 'bg-[#09101E] border-[#1C2A44] text-[#8093B0] hover:text-[#D8E2F0] hover:border-[#2A3E63]'
                       }`}
                     >
                       <span>{league}</span>
                       <span
                         className={`w-4 h-4 rounded flex items-center justify-center border ${
                           checked
-                            ? 'bg-[#D4AF37] border-[#D4AF37] text-[#0A1120]'
-                            : 'border-slate-600'
+                            ? 'bg-[#DFB94E] border-[#DFB94E] text-[#070B14]'
+                            : 'border-[#3A4F75]'
                         }`}
                       >
                         {checked && <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />}
@@ -273,12 +275,12 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
             {/* Account & Sync Controls */}
             <div className="space-y-2 pt-1">
               {isAuthenticated && (
-                <div className="px-3.5 py-2.5 rounded-xl bg-[#0D1628] border border-[#1E2E4A] flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-2 text-slate-200 font-semibold truncate">
-                    <User className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
+                <div className="px-3.5 py-2.5 rounded-xl bg-[#09101E] border border-[#1C2A44] flex items-center justify-between text-[13px]">
+                  <span className="inline-flex items-center gap-2 text-[#F4F7FB] font-semibold truncate">
+                    <User className="w-4 h-4 text-[#DFB94E] shrink-0" aria-hidden="true" />
                     <span className="truncate">{username || 'Signed in'}</span>
                   </span>
-                  <span className="font-mono text-[10px] text-[#22C55E] uppercase">Active</span>
+                  <span className="font-mono text-[12px] text-[#22C55E] font-semibold">Active</span>
                 </div>
               )}
 
@@ -288,10 +290,10 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
                   onRefreshData();
                   setSimSheetOpen(false);
                 }}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0D1628] border border-[#38BDF8]/50 text-[#38BDF8] hover:bg-[#17243D] font-bold text-xs flex items-center justify-center gap-2 active:scale-[0.99] transition-all"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#09101E] border border-[#38BDF8]/45 text-[#38BDF8] hover:bg-[#14223B] font-semibold text-[13px] flex items-center justify-center gap-2 active:scale-[0.99] transition-[background-color,border-color,transform] duration-150 ease-snappy"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
-                <span>Refresh Live Slate &amp; Standings</span>
+                <span>Refresh live slate and standings</span>
               </button>
 
               {isAuthenticated ? (
@@ -301,10 +303,10 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
                     onSignOut();
                     setSimSheetOpen(false);
                   }}
-                  className="w-full min-h-[42px] px-4 py-2 rounded-xl border border-[#1E2E4A] text-slate-300 hover:text-white hover:border-rose-500/40 font-medium text-xs flex items-center justify-center gap-2"
+                  className="w-full min-h-[42px] px-4 py-2 rounded-xl border border-[#1C2A44] text-[#A7B6CC] hover:text-white hover:border-[#F87171]/45 font-medium text-[13px] flex items-center justify-center gap-2 transition-[border-color,color] duration-150 ease-snappy"
                 >
-                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Sign Out</span>
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
+                  <span>Sign out</span>
                 </button>
               ) : (
                 <button
@@ -313,10 +315,10 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
                     setSimSheetOpen(false);
                     onOpenAuth();
                   }}
-                  className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[#D4AF37] text-[#0A1120] hover:bg-[#E5C158] font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-all"
+                  className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[#DFB94E] text-[#070B14] hover:bg-[#EACA6B] font-bold text-[14px] flex items-center justify-center gap-2 active:scale-[0.99] transition-[background-color,transform] duration-150 ease-snappy"
                 >
                   <LogIn className="w-4 h-4" aria-hidden="true" />
-                  <span>Sign In / Create Account</span>
+                  <span>Sign in or create account</span>
                 </button>
               )}
             </div>

@@ -157,8 +157,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
   };
 
   return (
-    <section aria-label="Tournament Slate" className="space-y-3">
-      {/* Swipeable League-Grouped Board */}
+    <section aria-label="Tournament slate" className="space-y-4">
       <div
         onPointerDown={handleBoardPointerDown}
         onPointerUp={handleBoardPointerUp}
@@ -167,49 +166,49 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
         className="touch-pan-y select-none"
       >
         {groupedSections.length === 0 ? (
-          <div className="bg-[#131E33] border border-[#1E2E4A] rounded-xl p-8 text-center space-y-3">
-            <p className="text-sm font-medium text-slate-200">
+          <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl p-8 text-center space-y-3 surface-elevated">
+            <p className="text-[14px] font-semibold text-[#F4F7FB]">
               No games visible with current league filters.
             </p>
             <button
               type="button"
               onClick={() => setSelectedLeague('ALL')}
-              className="px-4 py-2 text-xs font-bold rounded-lg bg-[#D4AF37] text-[#0A1120] hover:bg-[#E5C158] transition-colors"
+              className="h-10 px-4 text-[13px] font-bold rounded-xl bg-[#DFB94E] text-[#070B14] hover:bg-[#EACA6B] transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.98]"
             >
-              Show All Leagues
+              Show all leagues
             </button>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {groupedSections.map((section) => {
               const allStartedOrFinal = section.games.every(
                 (g) => g.status !== 'UPCOMING'
               );
 
               return (
-                <div key={section.league} className="space-y-2">
-                  {/* League Header Row */}
-                  <div className="grid grid-cols-[minmax(115px,1fr)_repeat(3,68px)] gap-1 items-center px-2.5 pt-1">
-                    <div className="font-display text-sm font-bold tracking-wider text-[#38BDF8] uppercase">
+                <div key={section.league} className="space-y-2.5">
+                  {/* Aligned League & Market Column Header */}
+                  <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,66px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,88px)] gap-1.5 sm:gap-2 items-center px-3">
+                    <h2 className="text-[15px] font-extrabold tracking-[-0.015em] text-[#38BDF8]">
                       {section.league}
-                    </div>
+                    </h2>
                     {allStartedOrFinal ? (
                       <>
                         <div className="col-span-2" />
-                        <div className="text-[10px] font-mono font-semibold tracking-wider text-slate-400 text-center uppercase">
-                          SCORE
+                        <div className="text-[12px] font-medium text-[#8093B0] text-center">
+                          Score
                         </div>
                       </>
                     ) : (
                       <>
-                        <div className="text-[10px] font-mono font-semibold tracking-wider text-slate-400 text-center uppercase">
-                          SPREAD
+                        <div className="text-[12px] font-medium text-[#8093B0] text-center">
+                          Spread
                         </div>
-                        <div className="text-[10px] font-mono font-semibold tracking-wider text-slate-400 text-center uppercase">
+                        <div className="text-[12px] font-medium text-[#8093B0] text-center">
                           ML
                         </div>
-                        <div className="text-[10px] font-mono font-semibold tracking-wider text-slate-400 text-center uppercase">
-                          TOTAL
+                        <div className="text-[12px] font-medium text-[#8093B0] text-center">
+                          Total
                         </div>
                       </>
                     )}
@@ -278,44 +277,44 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                               isThisPlacedSide
                                 ? `Final wager: ${formatShortChips(placedOnMarket!.stake)}`
                                 : isHedgeBlocked
-                                ? 'Locked — anti-hedging rule'
+                                ? 'Locked by anti-hedging rule'
                                 : !marketOpen
                                 ? 'Line unavailable or stale'
                                 : undefined
                             }
-                            className={`relative w-full min-h-[44px] h-11 px-1 rounded-lg border text-center transition-colors flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                            className={`relative w-full min-h-[46px] px-1 rounded-xl border text-center transition-[background-color,border-color,color,transform] duration-150 ease-snappy flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E] ${
                               isSelected
-                                ? 'bg-[#D4AF37] border-[#E5C158] text-[#0A1120] font-bold active:scale-[0.97]'
+                                ? 'bg-[#DFB94E] border-[#EACA6B] text-[#070B14] font-bold shadow-[0_4px_14px_-4px_rgba(223,185,78,0.55)] active:scale-[0.97]'
                                 : won
                                 ? 'bg-[#22C55E]/15 border-[#22C55E]/55 text-[#22C55E]'
                                 : isThisPlacedSide
-                                ? 'bg-[#38BDF8]/15 border-[#38BDF8]/60 text-[#38BDF8] cursor-not-allowed'
+                                ? 'bg-[#38BDF8]/14 border-[#38BDF8]/55 text-[#38BDF8] cursor-not-allowed'
                                 : isHedgeBlocked
-                                ? 'bg-[#080E1B] border-[#192338] text-slate-600 cursor-not-allowed'
+                                ? 'bg-[#070B14] border-[#172236] text-[#556684] cursor-not-allowed'
                                 : isLockedGame || !marketOpen
-                                ? 'bg-[#0A1120] border-[#18253E] text-slate-500 cursor-not-allowed'
-                                : 'bg-[#0D1628] border-[#1E2E4A] text-white hover:border-[#D4AF37]/60 hover:bg-[#16233A] active:scale-[0.97]'
+                                ? 'bg-[#09101E] border-[#172236] text-[#556684] cursor-not-allowed'
+                                : 'bg-[#09101E] border-[#1C2A44] text-[#F4F7FB] hover:border-[#DFB94E]/60 hover:bg-[#15233C] active:scale-[0.97]'
                             }`}
                           >
                             {isHedgeBlocked ? (
                               <span className="flex flex-col items-center justify-center leading-none gap-0.5">
-                                <Lock className="w-3 h-3 text-rose-400/80" aria-hidden="true" />
-                                <span className="text-[9px] font-mono text-slate-500">Locked</span>
+                                <Lock className="w-3.5 h-3.5 text-[#F87171]/75" aria-hidden="true" />
+                                <span className="text-[10px] font-mono text-[#6B7E9E]">Locked</span>
                               </span>
                             ) : !marketOpen && !isThisPlacedSide ? (
-                              <span className="font-mono text-[11px] font-semibold text-slate-600 leading-none">
+                              <span className="font-mono text-[12px] font-semibold text-[#556684] leading-none">
                                 --
                               </span>
                             ) : topLine === null ? (
                               <span
-                                className={`font-mono text-xs font-bold tabular-nums leading-none ${
+                                className={`font-mono text-[13px] font-bold tabular-nums leading-none ${
                                   isSelected
-                                    ? 'text-[#0A1120]'
+                                    ? 'text-[#070B14]'
                                     : won
                                     ? 'text-[#22C55E]'
                                     : isThisPlacedSide
                                     ? 'text-[#38BDF8]'
-                                    : 'text-white'
+                                    : 'text-[#F4F7FB]'
                                 }`}
                               >
                                 {formatAmericanOdds(odds)}
@@ -323,27 +322,27 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                             ) : (
                               <>
                                 <span
-                                  className={`font-mono text-[11px] font-bold tabular-nums leading-tight ${
+                                  className={`font-mono text-[12px] sm:text-[13px] font-bold tabular-nums leading-tight ${
                                     isSelected
-                                      ? 'text-[#0A1120]'
+                                      ? 'text-[#070B14]'
                                       : won
                                       ? 'text-[#22C55E]'
                                       : isThisPlacedSide
                                       ? 'text-[#38BDF8]'
-                                      : 'text-white'
+                                      : 'text-[#F4F7FB]'
                                   }`}
                                 >
                                   {topLine}
                                 </span>
                                 <span
-                                  className={`font-mono text-[10px] font-medium tabular-nums leading-tight mt-0.5 ${
+                                  className={`font-mono text-[11px] sm:text-[12px] font-medium tabular-nums leading-tight mt-0.5 ${
                                     isSelected
-                                      ? 'text-[#0A1120]/85 font-semibold'
+                                      ? 'text-[#070B14]/80 font-semibold'
                                       : won
                                       ? 'text-[#22C55E]/90'
                                       : isThisPlacedSide
                                       ? 'text-[#38BDF8]/85'
-                                      : 'text-sky-300/75'
+                                      : 'text-[#7DD3FC]'
                                   }`}
                                 >
                                   {formatAmericanOdds(odds)}
@@ -353,10 +352,10 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
 
                             {isThisPlacedSide && placedOnMarket && (
                               <span
-                                className={`absolute -top-1.5 right-1 px-1 rounded text-[9px] font-mono font-bold leading-tight tabular-nums ${
+                                className={`absolute -top-2 right-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none tabular-nums ring-2 ring-[#111B2E] ${
                                   isSelected
-                                    ? 'bg-[#0A1120] text-[#D4AF37]'
-                                    : 'bg-[#38BDF8] text-[#0A1120]'
+                                    ? 'bg-[#070B14] text-[#DFB94E]'
+                                    : 'bg-[#38BDF8] text-[#070B14]'
                                 }`}
                               >
                                 {formatShortChips(placedOnMarket.stake)}
@@ -371,20 +370,20 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                         isLeading: boolean
                       ) => (
                         <div
-                          className={`w-[68px] h-11 rounded-lg border flex items-center justify-center font-mono text-lg font-extrabold tabular-nums shrink-0 ${
+                          className={`w-[66px] sm:w-[88px] h-[46px] rounded-xl border flex items-center justify-center font-mono text-[18px] font-bold tabular-nums shrink-0 ${
                             isLeading
-                              ? 'bg-[#0A1120] border-[#2B3F66] text-white'
-                              : 'bg-[#0A1120] border-[#1E2E4A] text-slate-400'
+                              ? 'bg-[#09101E] border-[#2A3E63] text-[#F4F7FB]'
+                              : 'bg-[#09101E] border-[#1C2A44] text-[#8093B0]'
                           }`}
                         >
                           {typeof scoreVal === 'number' ? scoreVal : '--'}
                         </div>
                       );
 
-                      const cardClasses = `bg-[#131E33] rounded-xl overflow-hidden transition-colors w-full text-left ${
+                      const cardClasses = `bg-[#111B2E] rounded-2xl overflow-hidden transition-[border-color,background-color] duration-150 ease-snappy w-full text-left surface-elevated ${
                         hasUserWager
-                          ? 'border-2 border-[#D4AF37] shadow-[0_0_16px_rgba(212,175,55,0.2)]'
-                          : 'border border-[#1E2E4A]'
+                          ? 'border border-[#DFB94E]/50 border-l-[3px] border-l-[#DFB94E]'
+                          : 'border border-[#1C2A44]'
                       }`;
 
                       if (isLockedGame) {
@@ -393,11 +392,11 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                             key={game.id}
                             type="button"
                             onClick={() => onOpenExposure(game)}
-                            className={`${cardClasses} hover:border-[#38BDF8]/70 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]`}
+                            className={`${cardClasses} hover:border-[#38BDF8]/65 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E]`}
                           >
-                            <div className="px-2.5 py-2.5">
+                            <div className="px-3 py-3">
                               <div className="flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                   <TeamSportIcon
                                     league={game.league}
                                     teamName={game.away.fullName}
@@ -407,13 +406,13 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                                   />
                                   <div className="min-w-0 leading-tight">
                                     <div
-                                      className={`text-[13px] font-semibold truncate ${
-                                        awayLeads ? 'text-white' : 'text-slate-300'
+                                      className={`text-[14px] font-semibold truncate ${
+                                        awayLeads ? 'text-[#F4F7FB]' : 'text-[#A7B6CC]'
                                       }`}
                                     >
                                       {game.away.name}
                                     </div>
-                                    <div className="text-[10px] font-mono text-slate-400 tabular-nums">
+                                    <div className="text-[12px] font-mono text-[#8093B0] tabular-nums">
                                       {game.away.record}
                                     </div>
                                   </div>
@@ -421,15 +420,15 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                                 {renderScoreCell(awayScore, awayLeads)}
                               </div>
 
-                              <div className="my-1.5 flex items-center gap-1.5">
-                                <span className="w-6 text-center font-mono text-[10px] font-semibold text-slate-500 leading-none shrink-0">
+                              <div className="my-2 flex items-center gap-2">
+                                <span className="w-6 text-center font-mono text-[11px] font-semibold text-[#6B7E9E] leading-none shrink-0">
                                   @
                                 </span>
-                                <div className="h-px flex-1 bg-[#1E2E4A]/90" />
+                                <div className="h-px flex-1 bg-[#1C2A44]" />
                               </div>
 
                               <div className="flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                   <TeamSportIcon
                                     league={game.league}
                                     teamName={game.home.fullName}
@@ -439,13 +438,13 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                                   />
                                   <div className="min-w-0 leading-tight">
                                     <div
-                                      className={`text-[13px] font-semibold truncate ${
-                                        homeLeads ? 'text-white' : 'text-slate-300'
+                                      className={`text-[14px] font-semibold truncate ${
+                                        homeLeads ? 'text-[#F4F7FB]' : 'text-[#A7B6CC]'
                                       }`}
                                     >
                                       {game.home.name}
                                     </div>
-                                    <div className="text-[10px] font-mono text-slate-400 tabular-nums">
+                                    <div className="text-[12px] font-mono text-[#8093B0] tabular-nums">
                                       {game.home.record}
                                     </div>
                                   </div>
@@ -454,21 +453,21 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                               </div>
                             </div>
 
-                            <div className="px-2.5 py-1.5 bg-[#0F182A] border-t border-[#1E2E4A]/80 flex items-center justify-between text-[11px]">
+                            <div className="px-3 py-2 bg-[#0A1221] border-t border-[#1C2A44] flex items-center justify-between text-[12px]">
                               {game.status === 'FINAL' ? (
-                                <span className="font-mono font-bold text-slate-300 uppercase tracking-wide">
-                                  {game.liveNote || 'FINAL'}
+                                <span className="font-mono font-semibold text-[#D8E2F0]">
+                                  {game.liveNote || 'Final'}
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#22C55E] tabular-nums">
-                                  <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
-                                  <span>LIVE / LOCKED · {game.liveNote}</span>
+                                <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#22C55E] tabular-nums">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                                  <span>Live · Locked · {game.liveNote}</span>
                                 </span>
                               )}
 
-                              <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#38BDF8]">
+                              <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#38BDF8]">
                                 <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>{exposedCount} Reveal</span>
+                                <span>{exposedCount} revealed</span>
                               </span>
                             </div>
                           </button>
@@ -477,13 +476,13 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
 
                       return (
                         <article key={game.id} className={cardClasses}>
-                          <div className="px-2.5 py-2.5">
-                            <div className="grid grid-cols-[minmax(115px,1fr)_repeat(3,68px)] gap-1 items-center">
+                          <div className="px-3 py-3">
+                            <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,66px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,88px)] gap-1.5 sm:gap-2 items-center">
                               <button
                                 type="button"
                                 onClick={() => onOpenExposure(game)}
                                 aria-label={`View anonymized splits for ${game.away.name} at ${game.home.name}`}
-                                className="flex items-center gap-2 min-w-0 pr-1 py-1 -ml-1 pl-1 rounded-lg hover:bg-white/[0.05] text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                                className="flex items-center gap-2 min-w-0 pr-1 py-1 -ml-1 pl-1 rounded-lg hover:bg-white/[0.04] text-left transition-[background-color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E]"
                               >
                                 <TeamSportIcon
                                   league={game.league}
@@ -493,10 +492,10 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                                   size={24}
                                 />
                                 <div className="min-w-0 leading-tight">
-                                  <div className="text-[13px] font-semibold truncate text-white">
+                                  <div className="text-[14px] font-semibold truncate text-[#F4F7FB]">
                                     {game.away.name}
                                   </div>
-                                  <div className="text-[10px] font-mono text-slate-400 tabular-nums">
+                                  <div className="text-[12px] font-mono text-[#8093B0] tabular-nums">
                                     {game.away.record}
                                   </div>
                                 </div>
@@ -522,19 +521,19 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                               )}
                             </div>
 
-                            <div className="my-1.5 flex items-center gap-1.5">
-                              <span className="w-6 text-center font-mono text-[10px] font-semibold text-slate-500 leading-none shrink-0">
+                            <div className="my-2 flex items-center gap-2">
+                              <span className="w-6 text-center font-mono text-[11px] font-semibold text-[#6B7E9E] leading-none shrink-0">
                                 @
                               </span>
-                              <div className="h-px flex-1 bg-[#1E2E4A]/90" />
+                              <div className="h-px flex-1 bg-[#1C2A44]" />
                             </div>
 
-                            <div className="grid grid-cols-[minmax(115px,1fr)_repeat(3,68px)] gap-1 items-center">
+                            <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,66px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,88px)] gap-1.5 sm:gap-2 items-center">
                               <button
                                 type="button"
                                 onClick={() => onOpenExposure(game)}
                                 aria-label={`View anonymized splits for ${game.away.name} at ${game.home.name}`}
-                                className="flex items-center gap-2 min-w-0 pr-1 py-1 -ml-1 pl-1 rounded-lg hover:bg-white/[0.05] text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                                className="flex items-center gap-2 min-w-0 pr-1 py-1 -ml-1 pl-1 rounded-lg hover:bg-white/[0.04] text-left transition-[background-color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E]"
                               >
                                 <TeamSportIcon
                                   league={game.league}
@@ -544,10 +543,10 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                                   size={24}
                                 />
                                 <div className="min-w-0 leading-tight">
-                                  <div className="text-[13px] font-semibold truncate text-white">
+                                  <div className="text-[14px] font-semibold truncate text-[#F4F7FB]">
                                     {game.home.name}
                                   </div>
-                                  <div className="text-[10px] font-mono text-slate-400 tabular-nums">
+                                  <div className="text-[12px] font-mono text-[#8093B0] tabular-nums">
                                     {game.home.record}
                                   </div>
                                 </div>
@@ -578,16 +577,16 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                             type="button"
                             onClick={() => onOpenExposure(game)}
                             aria-label={`Open anonymized betting splits for ${game.away.name} at ${game.home.name}`}
-                            className="w-full px-2.5 py-1.5 bg-[#0F182A] hover:bg-[#162238] border-t border-[#1E2E4A]/80 space-y-1 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D4AF37]"
+                            className="w-full px-3 py-2 bg-[#0A1221] hover:bg-[#132038] border-t border-[#1C2A44] space-y-1.5 text-left transition-[background-color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DFB94E]"
                           >
-                            <div className="flex items-center justify-between gap-2 text-[10px]">
-                              <span className="font-mono text-slate-400 tabular-nums shrink-0">
+                            <div className="flex items-center justify-between gap-2 text-[12px]">
+                              <span className="font-mono text-[#A7B6CC] tabular-nums shrink-0">
                                 {game.startTimeLabel}
                               </span>
                               {openGameHeatByGame[game.id] &&
                               openGameHeatByGame[game.id].totalChips > 0 ? (
                                 <span
-                                  className="font-mono text-slate-400 tabular-nums truncate"
+                                  className="font-mono text-[#A7B6CC] tabular-nums truncate"
                                   title="Anonymous spread flow (no usernames)"
                                 >
                                   <span className="text-[#38BDF8] font-semibold">
@@ -596,30 +595,30 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                                   {game.away.abbr} · {formatCompactFlow(openGameHeatByGame[game.id].totalChips)} flow
                                 </span>
                               ) : (
-                                <span className="font-mono text-slate-500 truncate">
+                                <span className="font-mono text-[#8093B0] truncate">
                                   No action yet
                                 </span>
                               )}
                               <span
-                                className={`inline-flex items-center gap-0.5 font-mono font-semibold shrink-0 ${
-                                  hasUserWager ? 'text-[#D4AF37]' : 'text-[#38BDF8]'
+                                className={`inline-flex items-center gap-1 font-mono font-semibold shrink-0 ${
+                                  hasUserWager ? 'text-[#DFB94E]' : 'text-[#38BDF8]'
                                 }`}
                               >
-                                <BarChart3 className="w-3 h-3" aria-hidden="true" />
+                                <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>{hasUserWager ? 'Action · Splits' : 'Splits'}</span>
                               </span>
                             </div>
                             {openGameHeatByGame[game.id] &&
                               openGameHeatByGame[game.id].totalChips > 0 && (
-                              <div className="h-1 w-full rounded-full overflow-hidden flex bg-[#0A1120]">
+                              <div className="h-1 w-full rounded-full overflow-hidden flex bg-[#070B14]">
                                 <div
-                                  className="h-full bg-[#38BDF8]/85 transition-all duration-300"
+                                  className="h-full bg-[#38BDF8]/90 transition-[width] duration-[220ms] ease-snappy"
                                   style={{
                                     width: `${openGameHeatByGame[game.id].spreadSplitPct}%`,
                                   }}
                                 />
                                 <div
-                                  className="h-full bg-[#D4AF37]/80 transition-all duration-300"
+                                  className="h-full bg-[#DFB94E]/85 transition-[width] duration-[220ms] ease-snappy"
                                   style={{
                                     width: `${Math.max(
                                       0,

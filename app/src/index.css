@@ -2,34 +2,77 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Rajdhani", sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #070B14;
+  --color-surface-1: #0C1322;
+  --color-surface-2: #111B2E;
+  --color-surface-3: #09101E;
+  --color-border-subtle: #1C2A44;
+  --color-border-strong: #2A3E63;
+  --color-ink-primary: #F4F7FB;
+  --color-ink-secondary: #A7B6CC;
+  --color-ink-muted: #8093B0;
+  --color-gold: #DFB94E;
+  --color-gold-bright: #EACA6B;
+  --color-gold-soft: #F6E2A1;
+  --color-emerald-signal: #22C55E;
+  --color-sky-signal: #38BDF8;
+  --color-rose-signal: #F87171;
+  --color-amber-signal: #FBBF24;
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --surface-card-shadow: 0 10px 28px -12px rgba(2, 6, 16, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.045);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #060A13;
-    color: #F1F5F9;
+    background-color: var(--color-canvas);
+    color: var(--color-ink-primary);
     color-scheme: dark;
+    overflow-x: clip;
   }
 
-  /* Subtle Midnight Navy scrollbars */
+  body {
+    background-color: var(--color-canvas);
+    background-image: radial-gradient(
+      ellipse 90% 55% at 50% -10%,
+      rgba(56, 189, 248, 0.065),
+      rgba(223, 185, 78, 0.025) 45%,
+      transparent 72%
+    );
+    background-attachment: fixed;
+    overflow-x: clip;
+  }
+
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #060A13;
+    background: #070B14;
   }
   ::-webkit-scrollbar-thumb {
-    background: #1E2E4A;
+    background: #1C2A44;
     border-radius: 3px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #2C4166;
+    background: #2A3E63;
   }
+}
+
+.surface-elevated {
+  box-shadow: var(--surface-card-shadow);
+}
+
+.surface-inset-top {
+  box-shadow: var(--surface-highlight);
 }
 
 .tabular-nums {
@@ -53,5 +96,6 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

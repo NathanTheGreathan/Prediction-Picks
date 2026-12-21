@@ -72,7 +72,7 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
       setIsVisible(false);
       closeTimer = window.setTimeout(() => {
         setShouldRender(false);
-      }, 290);
+      }, 230);
     }
 
     return () => {
@@ -165,9 +165,9 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center transition-opacity duration-300 ease-out ${
+      className={`fixed inset-0 z-50 flex items-end lg:items-stretch justify-center lg:justify-end transition-[opacity,background-color] duration-[220ms] ease-snappy ${
         isVisible
-          ? 'bg-black/75 backdrop-blur-[2px] opacity-100 pointer-events-auto'
+          ? 'bg-[#04070E]/80 backdrop-blur-[3px] opacity-100 pointer-events-auto'
           : 'bg-black/0 opacity-0 pointer-events-none'
       }`}
       role="dialog"
@@ -177,161 +177,161 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
     >
       <section
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-[430px] max-h-[88vh] bg-[#131E33] border-t border-x border-[#243656] rounded-t-3xl shadow-[0_-16px_44px_rgba(0,0,0,0.65)] flex flex-col transform transition-transform duration-300 ease-out ${
-          isVisible ? 'translate-y-0' : 'translate-y-full'
+        className={`w-full max-w-[430px] lg:max-w-[460px] max-h-[88vh] lg:max-h-none lg:h-full bg-[#111B2E] border-t border-x lg:border-t-0 lg:border-r-0 lg:border-l border-[#2A3E63] rounded-t-3xl lg:rounded-none shadow-[0_-18px_48px_rgba(0,0,0,0.72)] flex flex-col transform transition-[transform] duration-[220ms] ease-snappy ${
+          isVisible
+            ? 'translate-y-0 lg:translate-x-0'
+            : 'translate-y-full lg:translate-y-0 lg:translate-x-full'
         }`}
       >
-        {/* Drag Handle Pill */}
-        <div className="pt-3 pb-1 flex justify-center shrink-0">
-          <div className="w-10 h-1 rounded-full bg-slate-500/75" aria-hidden="true" />
+        {/* Drag Handle Pill (Mobile only) */}
+        <div className="pt-3 pb-1 flex justify-center shrink-0 lg:hidden">
+          <div className="w-10 h-1 rounded-full bg-[#3A4F75]" aria-hidden="true" />
         </div>
 
         {/* Header */}
-        <header className="px-4 py-2.5 border-b border-[#1E2E4A] flex items-start justify-between gap-2 shrink-0">
-          <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums">
+        <header className="px-4 py-3 lg:py-4 border-b border-[#1C2A44] flex items-start justify-between gap-2 shrink-0">
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[16px] font-bold tracking-[-0.015em] text-[#F4F7FB]">
+                <TeamSportIcon league={displayedGame.league} teamName={displayedGame.away.fullName} primaryColor={awayP} secondaryColor={awayS} size={20} />
+                {displayedGame.away.name}
+                {!isOpenGame && (
+                  <span className="font-mono tabular-nums">{displayedGame.score?.away ?? '--'}</span>
+                )}
+              </span>
+              <span className="text-[#6B7E9E] font-mono text-[12px]">@</span>
+              <span className="inline-flex items-center gap-1.5 text-[16px] font-bold tracking-[-0.015em] text-[#F4F7FB]">
+                <TeamSportIcon league={displayedGame.league} teamName={displayedGame.home.fullName} primaryColor={homeP} secondaryColor={homeS} size={20} />
+                {displayedGame.home.name}
+                {!isOpenGame && (
+                  <span className="font-mono tabular-nums">{displayedGame.score?.home ?? '--'}</span>
+                )}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 text-[12px] font-mono tabular-nums flex-wrap">
               {isOpenGame ? (
-                <>
-                  <Flame className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
-                  <span className="font-bold text-[#D4AF37]">ANONYMIZED SPLITS</span>
-                </>
+                <span className="inline-flex items-center gap-1 font-semibold text-[#DFB94E]">
+                  <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Anonymized splits</span>
+                </span>
               ) : (
-                <>
-                  <Eye className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
-                  <span className="font-bold text-[#22C55E]">
-                    {displayedGame.status === 'FINAL' ? 'FINAL REVEAL' : 'TIP-OFF REVEAL'}
-                  </span>
-                </>
+                <span className="inline-flex items-center gap-1 font-semibold text-[#22C55E]">
+                  <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{displayedGame.status === 'FINAL' ? 'Final reveal' : 'Tip-off reveal'}</span>
+                </span>
               )}
-              <span className="text-slate-600" aria-hidden="true">·</span>
-              <span className="text-slate-300">
+              <span className="text-[#314569]" aria-hidden="true">·</span>
+              <span className="text-[#D8E2F0]">
                 {displayedGame.liveNote || displayedGame.startTimeLabel}
               </span>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 font-display text-base font-bold text-white">
-                <TeamSportIcon league={displayedGame.league} teamName={displayedGame.away.fullName} primaryColor={awayP} secondaryColor={awayS} size={18} />
-                {displayedGame.away.name}
-                {!isOpenGame && ` ${displayedGame.score?.away ?? '--'}`}
+              <span className="text-[#314569]" aria-hidden="true">·</span>
+              <span className="text-[#A7B6CC] inline-flex items-center gap-1">
+                <Lock className="w-3 h-3" aria-hidden="true" />
+                {isOpenGame ? `${totalEntries} anon` : `${totalEntries} revealed`} · {formatChips(totalHandle)}
               </span>
-              <span className="text-slate-500 font-mono text-xs">@</span>
-              <span className="inline-flex items-center gap-1.5 font-display text-base font-bold text-white">
-                <TeamSportIcon league={displayedGame.league} teamName={displayedGame.home.fullName} primaryColor={homeP} secondaryColor={homeS} size={18} />
-                {displayedGame.home.name}
-                {!isOpenGame && ` ${displayedGame.score?.home ?? '--'}`}
-              </span>
-            </div>
-
-            <div className="text-[11px] font-mono text-slate-400 tabular-nums inline-flex items-center gap-1.5">
-              <Lock className="w-3 h-3" aria-hidden="true" />
-              <span>
-                {isOpenGame ? `${totalEntries} anon bets` : `${totalEntries} exposed`}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{formatChips(totalHandle)} chips</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Splits Drawer"
-            className="min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.08] shrink-0"
+            aria-label="Close splits drawer"
+            className="min-w-[40px] min-h-[40px] -mr-1.5 rounded-xl flex items-center justify-center text-[#A7B6CC] hover:text-white hover:bg-white/[0.08] transition-[color,background-color] duration-150 ease-snappy shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </header>
 
         {/* Scrollable Content */}
-        <div className="overflow-y-auto px-4 py-3.5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] space-y-4">
+        <div className="overflow-y-auto flex-1 px-4 py-4 pb-[calc(20px+env(safe-area-inset-bottom,0px))] space-y-5">
           {!isOpenGame && revealedLoading && (
-            <div className="py-8 text-center text-xs font-mono text-slate-400">
-              Loading field exposure &amp; revealed picks...
+            <div className="py-8 text-center text-[13px] font-mono text-[#A7B6CC]">
+              Loading field exposure and revealed picks...
             </div>
           )}
+
           {isOpenGame ? (
             <>
               {/* Anonymized Betting Splits for All 3 Open Lines */}
-              <div className="space-y-2.5">
-                <h3 className="font-display text-sm font-bold tracking-wider text-white uppercase">
-                  All 3 Lines · Anonymized Flow
+              <div className="space-y-3">
+                <h3 className="text-[14px] font-bold text-[#F4F7FB]">
+                  All 3 lines · Anonymized flow
                 </h3>
 
-                {(openHeat?.markets ?? []).map((mkt) => {
-                  const [left, right] = mkt.sides;
-                  return (
-                    <div
-                      key={mkt.market}
-                      className="bg-[#0D1628] border border-[#1E2E4A] rounded-xl p-3 space-y-2"
-                    >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-200">{mkt.title}</span>
-                        <span className="font-mono text-[10px] text-slate-400 tabular-nums">
-                          {mkt.betsCount} anon · {formatCompactFlow(mkt.totalChips)} chips
-                        </span>
-                      </div>
-
-                      <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-[#0A1120] border border-[#1E2E4A]">
-                        <div
-                          className="h-full bg-[#38BDF8] transition-all duration-300"
-                          style={{ width: `${left.pct}%` }}
-                        />
-                        <div
-                          className="h-full bg-[#D4AF37] transition-all duration-300"
-                          style={{ width: `${right.pct}%` }}
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2 text-[11px] font-mono tabular-nums">
-                        <div className="min-w-0">
-                          <div className="font-sans font-semibold text-[#38BDF8] truncate">
-                            {left.pct}% {left.label}
-                          </div>
-                          <div className="text-slate-400">
-                            {formatChips(left.chips)} chips
-                          </div>
+                <div className="bg-[#09101E] border border-[#1C2A44] rounded-2xl divide-y divide-[#1C2A44]">
+                  {(openHeat?.markets ?? []).map((mkt) => {
+                    const [left, right] = mkt.sides;
+                    return (
+                      <div key={mkt.market} className="p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between text-[13px]">
+                          <span className="font-semibold text-[#F4F7FB]">{mkt.title}</span>
+                          <span className="font-mono text-[12px] text-[#A7B6CC] tabular-nums">
+                            {mkt.betsCount} anon · {formatCompactFlow(mkt.totalChips)} chips
+                          </span>
                         </div>
 
-                        <div className="min-w-0 text-right">
-                          <div className="font-sans font-semibold text-[#D4AF37] truncate">
-                            {right.pct}% {right.label}
+                        <div className="h-2 w-full rounded-full overflow-hidden flex bg-[#070B14] border border-[#1C2A44]">
+                          <div
+                            className="h-full bg-[#38BDF8] transition-[width] duration-[220ms] ease-snappy"
+                            style={{ width: `${left.pct}%` }}
+                          />
+                          <div
+                            className="h-full bg-[#DFB94E] transition-[width] duration-[220ms] ease-snappy"
+                            style={{ width: `${right.pct}%` }}
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 text-[12px] font-mono tabular-nums">
+                          <div className="min-w-0">
+                            <div className="font-sans font-semibold text-[#38BDF8] truncate">
+                              {left.pct}% {left.label}
+                            </div>
+                            <div className="text-[#8093B0]">
+                              {formatChips(left.chips)} chips
+                            </div>
                           </div>
-                          <div className="text-slate-400">
-                            {formatChips(right.chips)} chips
+
+                          <div className="min-w-0 text-right">
+                            <div className="font-sans font-semibold text-[#DFB94E] truncate">
+                              {right.pct}% {right.label}
+                            </div>
+                            <div className="text-[#8093B0]">
+                              {formatChips(right.chips)} chips
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* User's Own Action on This Matchup (if any) */}
+              {/* User's Own Action on This Matchup */}
               {userPicksOnGame.length > 0 && (
-                <div className="space-y-2">
-                  <h3 className="font-display text-sm font-bold tracking-wider text-[#D4AF37] uppercase">
-                    Your Final Action
+                <div className="space-y-2.5">
+                  <h3 className="text-[14px] font-bold text-[#DFB94E]">
+                    Your final action
                   </h3>
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {userPicksOnGame.map((pick) => (
                       <div
                         key={pick.id}
-                        className="px-3 py-2.5 rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/40 flex items-center justify-between gap-2 text-xs"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#DFB94E]/10 border border-[#DFB94E]/40 flex items-center justify-between gap-2 text-[13px]"
                       >
                         <div className="min-w-0">
-                          <div className="font-semibold text-white truncate">
+                          <div className="font-semibold text-[#F4F7FB] truncate">
                             {pick.selectionLabel}
                           </div>
-                          <div className="text-[10px] font-mono text-slate-300">
+                          <div className="text-[12px] font-mono text-[#D8E2F0]">
                             {getMarketLabel(pick.market)} · Hidden from opponents
                           </div>
                         </div>
                         <div className="text-right font-mono tabular-nums shrink-0">
-                          <div className="font-bold text-[#D4AF37]">
+                          <div className="font-bold text-[#DFB94E]">
                             {formatChips(pick.stake)}
                           </div>
-                          <div className="text-[10px] text-slate-300">
+                          <div className="text-[12px] text-[#D8E2F0]">
                             {formatAmericanOdds(pick.odds)}
                           </div>
                         </div>
@@ -342,7 +342,7 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
               )}
 
               {/* Strict Anonymity Guardrail Notice */}
-              <div className="rounded-xl bg-[#0D1628] border border-[#1E2E4A] p-3 flex items-start gap-2.5 text-[11px] text-slate-400 leading-snug">
+              <div className="rounded-xl bg-[#09101E] border border-[#1C2A44] p-3.5 flex items-start gap-2.5 text-[12px] text-[#A7B6CC] leading-relaxed">
                 <ShieldCheck className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
                   Opponent identities and individual tickets stay hidden until tip-off. Splits above aggregate anonymized order flow across Spread, Total, and Moneyline.
@@ -352,108 +352,119 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
           ) : (
             <>
               {/* Field Exposure % Split Bars (Live / Final) */}
-              <div className="space-y-2.5">
-                <h3 className="font-display text-sm font-bold tracking-wider text-white uppercase">
-                  Field Exposure Split
+              <div className="space-y-3">
+                <h3 className="text-[14px] font-bold text-[#F4F7FB]">
+                  Field exposure split
                 </h3>
 
-                {exposures.map((market) => {
-                  const [left, right] = market.sides;
-                  return (
-                    <div
-                      key={market.market}
-                      className="bg-[#0D1628] border border-[#1E2E4A] rounded-xl p-3 space-y-2"
-                    >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-200">{market.title}</span>
-                        <span className="font-mono text-[10px] text-slate-400 tabular-nums">
-                          {market.totalEntries} bets · {formatChips(market.totalChips)}
-                        </span>
-                      </div>
-
-                      {market.totalEntries === 0 ? (
-                        <div className="text-[11px] font-mono text-slate-500">
-                          No wagers placed on this market.
+                <div className="bg-[#09101E] border border-[#1C2A44] rounded-2xl divide-y divide-[#1C2A44]">
+                  {exposures.map((market) => {
+                    const [left, right] = market.sides;
+                    return (
+                      <div key={market.market} className="p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between text-[13px]">
+                          <span className="font-semibold text-[#F4F7FB]">{market.title}</span>
+                          <span className="font-mono text-[12px] text-[#A7B6CC] tabular-nums">
+                            {market.totalEntries} bets · {formatChips(market.totalChips)}
+                          </span>
                         </div>
-                      ) : (
-                        <>
-                          <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-[#0A1120] border border-[#1E2E4A]">
-                            <div
-                              className="h-full bg-[#38BDF8] transition-all duration-300"
-                              style={{ width: `${left.chipPct}%` }}
-                            />
-                            <div
-                              className="h-full bg-[#D4AF37] transition-all duration-300"
-                              style={{ width: `${right.chipPct}%` }}
-                            />
-                          </div>
 
-                          <div className="grid grid-cols-2 gap-2 text-[11px] font-mono tabular-nums">
-                            <div className="min-w-0">
-                              <div className="font-sans font-semibold text-[#38BDF8] truncate">
-                                {left.entryPct}% {left.label}
-                              </div>
-                              <div className="text-slate-400">
-                                {formatChips(left.chips)} ({left.entries})
-                              </div>
+                        {market.totalEntries === 0 ? (
+                          <div className="text-[12px] font-mono text-[#8093B0]">
+                            No wagers placed on this market.
+                          </div>
+                        ) : (
+                          <>
+                            <div className="h-2 w-full rounded-full overflow-hidden flex bg-[#070B14] border border-[#1C2A44]">
+                              <div
+                                className="h-full bg-[#38BDF8] transition-[width] duration-[220ms] ease-snappy"
+                                style={{ width: `${left.chipPct}%` }}
+                              />
+                              <div
+                                className="h-full bg-[#DFB94E] transition-[width] duration-[220ms] ease-snappy"
+                                style={{ width: `${right.chipPct}%` }}
+                              />
                             </div>
 
-                            <div className="min-w-0 text-right">
-                              <div className="font-sans font-semibold text-[#D4AF37] truncate">
-                                {right.entryPct}% {right.label}
+                            <div className="grid grid-cols-2 gap-2 text-[12px] font-mono tabular-nums">
+                              <div className="min-w-0">
+                                <div className="font-sans font-semibold text-[#38BDF8] truncate">
+                                  {left.entryPct}% {left.label}
+                                </div>
+                                <div className="text-[#8093B0]">
+                                  {formatChips(left.chips)} ({left.entries})
+                                </div>
                               </div>
-                              <div className="text-slate-400">
-                                {formatChips(right.chips)} ({right.entries})
+
+                              <div className="min-w-0 text-right">
+                                <div className="font-sans font-semibold text-[#DFB94E] truncate">
+                                  {right.entryPct}% {right.label}
+                                </div>
+                                <div className="text-[#8093B0]">
+                                  {formatChips(right.chips)} ({right.entries})
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Exposed Picks Table */}
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-sm font-bold tracking-wider text-white uppercase">
-                    Exposed Picks
+                  <h3 className="text-[14px] font-bold text-[#F4F7FB]">
+                    Revealed picks
                   </h3>
 
-                  <div className="inline-flex items-center gap-0.5 p-0.5 bg-[#0D1628] border border-[#1E2E4A] rounded-lg">
+                  <div
+                    role="tablist"
+                    aria-label="Filter revealed picks by market"
+                    className="inline-flex items-center gap-0.5 p-0.5 bg-[#09101E] border border-[#1C2A44] rounded-lg"
+                  >
                     {MARKET_FILTERS.map((mf) => {
                       const active = marketFilter === mf;
                       return (
                         <button
                           key={mf}
                           type="button"
+                          role="tab"
+                          aria-selected={active}
                           onClick={() => setMarketFilter(mf)}
-                          className={`px-2 py-1 text-[10px] font-mono font-semibold rounded-md transition-colors ${
-                            active ? 'bg-[#1E2E4A] text-white' : 'text-slate-400 hover:text-slate-200'
+                          className={`px-2.5 py-1 text-[12px] font-semibold rounded-md transition-[background-color,color] duration-150 ease-snappy ${
+                            active
+                              ? 'bg-[#1C2A44] text-[#F4F7FB]'
+                              : 'text-[#8093B0] hover:text-[#D8E2F0]'
                           }`}
                         >
-                          {mf === 'ALL' ? 'All' : mf === 'MONEYLINE' ? 'ML' : mf.slice(0, 1) + mf.slice(1).toLowerCase()}
+                          {mf === 'ALL'
+                            ? 'All'
+                            : mf === 'MONEYLINE'
+                            ? 'ML'
+                            : mf.slice(0, 1) + mf.slice(1).toLowerCase()}
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                <div className="bg-[#0D1628] border border-[#1E2E4A] rounded-xl overflow-hidden">
+                <div className="bg-[#09101E] border border-[#1C2A44] rounded-2xl overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#0A1120] border-b border-[#1E2E4A] text-[10px] font-mono text-slate-400 uppercase tracking-wide">
-                        <th className="py-2 px-3 font-semibold">Player</th>
-                        <th className="py-2 px-2 font-semibold">Side</th>
-                        <th className="py-2 px-2 font-semibold text-right">Odds</th>
-                        <th className="py-2 px-3 font-semibold text-right">Chips</th>
+                      <tr className="bg-[#070B14] border-b border-[#1C2A44] text-[12px] font-medium text-[#8093B0]">
+                        <th className="py-2.5 px-3 font-semibold">Player</th>
+                        <th className="py-2.5 px-2 font-semibold">Side</th>
+                        <th className="py-2.5 px-2 font-semibold text-right">Odds</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Chips</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1E2E4A]/70 text-xs">
+                    <tbody className="divide-y divide-[#1C2A44]/80 text-[13px]">
                       {gamePicks.length === 0 ? (
                         <tr>
-                          <td colSpan={4} className="py-5 text-center font-mono text-[11px] text-slate-500">
+                          <td colSpan={4} className="py-6 text-center font-mono text-[12px] text-[#8093B0]">
                             No picks in this market.
                           </td>
                         </tr>
@@ -463,26 +474,30 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
                           return (
                             <tr
                               key={pick.id}
-                              className={isYou ? 'bg-[#D4AF37]/12' : ''}
+                              className={isYou ? 'bg-[#DFB94E]/12' : ''}
                             >
-                              <td className="py-2 px-3 font-medium text-slate-100 whitespace-nowrap">
-                                {pick.playerHandle}
-                                {isYou && (
-                                  <span className="ml-1 text-[10px] font-mono text-[#D4AF37]">
-                                    (You)
-                                  </span>
-                                )}
+                              <td className="py-2.5 px-3 font-medium text-[#F4F7FB]">
+                                <div className="flex items-center gap-1 max-w-[116px]">
+                                  <span className="truncate">{pick.playerHandle}</span>
+                                  {isYou && (
+                                    <span className="text-[11px] font-mono text-[#DFB94E] shrink-0">
+                                      (You)
+                                    </span>
+                                  )}
+                                </div>
                               </td>
-                              <td className="py-2 px-2 whitespace-nowrap">
-                                <div className="text-slate-200 leading-tight">{pick.selectionLabel}</div>
-                                <div className="text-[10px] font-mono text-slate-400">
+                              <td className="py-2.5 px-2">
+                                <div className="text-[#F4F7FB] leading-tight truncate max-w-[130px]">
+                                  {pick.selectionLabel}
+                                </div>
+                                <div className="text-[11px] font-mono text-[#8093B0]">
                                   {getMarketLabel(pick.market)}
                                 </div>
                               </td>
-                              <td className="py-2 px-2 text-right font-mono tabular-nums text-sky-300 whitespace-nowrap">
+                              <td className="py-2.5 px-2 text-right font-mono tabular-nums text-[#7DD3FC] whitespace-nowrap">
                                 {formatAmericanOdds(pick.odds)}
                               </td>
-                              <td className="py-2 px-3 text-right font-mono font-bold tabular-nums text-white whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-right font-mono font-bold tabular-nums text-[#F4F7FB] whitespace-nowrap">
                                 {formatChips(pick.stake)}
                               </td>
                             </tr>

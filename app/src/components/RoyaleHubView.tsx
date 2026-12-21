@@ -107,22 +107,24 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
       .map((game): ActionBoardItem => {
         if (game.status === 'UPCOMING') {
           const heat = openGameHeatByGame[game.id];
+          const hasAction = Boolean(heat && heat.totalChips > 0);
           const spread = heat?.markets[0];
           const sideA = spread?.sides[0];
           const sideB = spread?.sides[1];
-          const hottestSide =
-            sideA && sideB
-              ? sideA.pct >= sideB.pct
-                ? sideA
-                : sideB
-              : { label: heat?.headlineSide ?? 'Balanced', pct: heat?.headlinePct ?? 50 };
+          const hottestSide = !hasAction
+            ? { label: 'No action yet', pct: 0 }
+            : sideA && sideB
+            ? sideA.pct >= sideB.pct
+              ? sideA
+              : sideB
+            : { label: heat?.headlineSide ?? 'No action yet', pct: heat?.headlinePct ?? 0 };
 
           return {
             game,
             totalActionChips: heat?.totalChips ?? 0,
             hottestLabel: hottestSide.label,
             hottestPct: hottestSide.pct,
-            leftPct: sideA?.pct ?? 50,
+            leftPct: hasAction ? sideA?.pct ?? 50 : 50,
             metaRight: 'Open line',
             isLocked: false,
           };

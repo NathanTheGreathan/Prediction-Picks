@@ -115,7 +115,10 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
   const maxPayoutTotal = activePicks.reduce((s, p) => s + p.totalPayout, 0);
 
   const hottestOpenGames = useMemo(
-    () => [...openGameHeat].sort((a, b) => b.totalChips - a.totalChips),
+    () =>
+      openGameHeat
+        .filter((g) => g.totalChips > 0)
+        .sort((a, b) => b.totalChips - a.totalChips),
     [openGameHeat]
   );
 

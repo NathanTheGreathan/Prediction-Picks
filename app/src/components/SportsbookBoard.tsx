@@ -584,7 +584,8 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                               <span className="font-mono text-slate-400 tabular-nums shrink-0">
                                 {game.startTimeLabel}
                               </span>
-                              {openGameHeatByGame[game.id] && (
+                              {openGameHeatByGame[game.id] &&
+                              openGameHeatByGame[game.id].totalChips > 0 ? (
                                 <span
                                   className="font-mono text-slate-400 tabular-nums truncate"
                                   title="Anonymous spread flow (no usernames)"
@@ -593,6 +594,10 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                                     {openGameHeatByGame[game.id].spreadSplitPct}%
                                   </span>{' '}
                                   {game.away.abbr} · {formatCompactFlow(openGameHeatByGame[game.id].totalChips)} flow
+                                </span>
+                              ) : (
+                                <span className="font-mono text-slate-500 truncate">
+                                  No action yet
                                 </span>
                               )}
                               <span
@@ -604,7 +609,8 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                                 <span>{hasUserWager ? 'Action · Splits' : 'Splits'}</span>
                               </span>
                             </div>
-                            {openGameHeatByGame[game.id] && (
+                            {openGameHeatByGame[game.id] &&
+                              openGameHeatByGame[game.id].totalChips > 0 && (
                               <div className="h-1 w-full rounded-full overflow-hidden flex bg-[#0A1120]">
                                 <div
                                   className="h-full bg-[#38BDF8]/85 transition-all duration-300"

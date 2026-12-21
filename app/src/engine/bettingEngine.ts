@@ -445,19 +445,9 @@ export function sortLeaderboard(
   });
 }
 
-function hashFlowSeed(input: string): number {
-  let hash = 2166136261;
-  for (let i = 0; i < input.length; i += 1) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
 /**
- * Computes anonymous aggregated market heat bars for open pregame games.
- * Combines live anonymous tape entries with deterministic baseline flow
- * so open games show rich split bars without exposing any usernames.
+ * Computes anonymous aggregated market heat bars for open pregame games
+ * using only real anonymous tape entries from `bet_feed_events`.
  */
 export function computeOpenGameHeat(
   games: Game[],
@@ -475,11 +465,9 @@ export function computeOpenGameHeat(
       sideALabel: string,
       sideBLabel: string
     ): OpenGameMarketHeat => {
-      const seed = hashFlowSeed(`${game.id}:${market}`);
-      // Deterministic baseline anonymous chip flow (rounded to 500s)
-      let chipsA = (2 + (seed % 5)) * 1000 + ((seed >>> 4) % 2) * 500;
-      let chipsB = (2 + ((seed >>> 7) % 5)) * 1000 + ((seed >>> 10) % 2) * 500;
-      let betsCount = Math.round((chipsA + chipsB) / 2000);
+      let chipsA = 0;
+      let chipsB = 0;
+      let betsCount = 0;
 
       for (const entry of gameFeed) {
         if (entry.market !== market) continue;
@@ -506,8 +494,8 @@ export function computeOpenGameHeat(
       }
 
       const totalChips = chipsA + chipsB;
-      const pctA = totalChips > 0 ? Math.round((chipsA / totalChips) * 100) : 50;
-      const pctB = Math.max(0, 100 - pctA);
+      const pctA = totalChips > 0 ? Math.round((chipsA / totalChips) * 100) : 0;
+      const pctB = totalChips > 0 ? Math.max(0, 100 - pctA) : 0;
 
       return {
         market,
@@ -545,13 +533,15 @@ export function computeOpenGameHeat(
     const totalBets = markets.reduce((sum, m) => sum + m.betsCount, 0);
 
     // Find the hottest single side across all 3 markets for the compact headline
-    let headlineSide = spread.sides[0].label;
-    let headlinePct = spread.sides[0].pct;
-    for (const m of markets) {
-      for (const s of m.sides) {
-        if (s.pct > headlinePct) {
-          headlinePct = s.pct;
-          headlineSide = s.label;
+    let headlineSide = totalChips > 0 ? spread.sides[0].label : 'No action yet';
+    let headlinePct = totalChips > 0 ? spread.sides[0].pct : 0;
+    if (totalChips > 0) {
+      for (const m of markets) {
+        for (const s of m.sides) {
+          if (s.pct > headlinePct) {
+            headlinePct = s.pct;
+            headlineSide = s.label;
+          }
         }
       }
     }

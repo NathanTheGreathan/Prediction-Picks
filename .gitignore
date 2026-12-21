@@ -1,0 +1,9 @@
+# Local secrets & private keys (never commit these!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+supabase/.temp/
+supabase/.branches/
+node_modules/

@@ -62,8 +62,9 @@ function renderSafeTeamName(
   isEmphasized: boolean
 ) {
   const colorClass = isEmphasized ? 'text-[#F5F6F8]' : 'text-[#9A9EA8]';
-  const mobileCharBudget = hasInlineScore ? 9 : 13;
-  const needsCompactCodeOnMobile = name.length > mobileCharBudget;
+  // Shell stays 430px wide below `lg:` (1024px), so use `lg:` to switch from compact codes to full names.
+  const narrowShellBudget = hasInlineScore ? 8 : 11;
+  const needsCompactCode = name.length > narrowShellBudget;
   const scaleClass =
     name.length > 10
       ? 'text-[12px] tracking-[-0.015em]'
@@ -74,12 +75,12 @@ function renderSafeTeamName(
       title={fullName}
       className={`font-semibold leading-tight min-w-0 ${colorClass}`}
     >
-      {needsCompactCodeOnMobile ? (
+      {needsCompactCode ? (
         <>
-          <span className="sm:hidden text-[13px] font-bold tracking-[0.01em]">
+          <span className="lg:hidden text-[13px] font-bold tracking-[0.01em]">
             {abbr}
           </span>
-          <span className={`hidden sm:inline truncate block ${scaleClass}`}>
+          <span className={`hidden lg:block truncate ${scaleClass}`}>
             {name}
           </span>
         </>
@@ -235,7 +236,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
             {groupedSections.map((section) => (
               <div key={section.league}>
                 {/* Sticky Fixed 3-Column Header (Spread | Total | Money — zero reflow across live/final/blowouts) */}
-                <div className="sticky top-[77px] lg:top-[117px] z-10 bg-[#0B0C0E] border-b border-[#272932] grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center px-3 h-7">
+                <div className="sticky top-[77px] lg:top-[117px] z-20 bg-[#0B0C0E] border-b border-[#272932] grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] lg:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center px-3 h-7">
                   <h2 className="text-[12px] font-bold text-[#F5F6F8]">
                     {section.league}
                   </h2>
@@ -382,7 +383,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                           {/* Fast 0.96 -> 1 Lock/Price Crossfade inside fixed 44px tile (zero reflow) */}
                           <span
                             key={showPadlock ? 'lock' : 'price'}
-                            className="relative z-10 flex flex-col items-center justify-center animate-tile-swap"
+                            className="relative z-[2] flex flex-col items-center justify-center animate-tile-swap"
                           >
                             {showPadlock ? (
                               <Lock
@@ -436,7 +437,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                           </span>
 
                           {isThisPlacedSide && placedOnMarket && (
-                            <span className="absolute -top-1.5 right-1 z-20 px-1 rounded-[3px] bg-[#D4AF37] text-[#0B0C0E] text-[9px] font-bold leading-tight">
+                            <span className="absolute -top-1.5 right-1 z-[3] px-1 rounded-[3px] bg-[#D4AF37] text-[#0B0C0E] text-[9px] font-bold leading-tight">
                               {formatShortChips(placedOnMarket.stake)}
                             </span>
                           )}
@@ -457,7 +458,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                       >
                         <div className="px-3 py-2 space-y-1.5">
                           {/* Away Row — Fixed 3-Column Grid Across All States */}
-                          <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center">
+                          <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] lg:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center">
                             <button
                               type="button"
                               onClick={() => onOpenExposure(game)}
@@ -523,7 +524,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                           </div>
 
                           {/* Home Row — Fixed 3-Column Grid Across All States */}
-                          <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center">
+                          <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] lg:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center">
                             <button
                               type="button"
                               onClick={() => onOpenExposure(game)}

@@ -89,7 +89,7 @@
 
 @keyframes tile-lock-crossfade {
   0% {
-    opacity: 0;
+    opacity: 0.35;
     transform: scale(0.96);
   }
   100% {

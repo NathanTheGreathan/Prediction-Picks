@@ -1281,7 +1281,7 @@ export default function App() {
 
                 {activeTab === 'BOARD' && (
                   <div>
-                    <div className="hidden lg:block sticky top-[77px] z-20">
+                    <div className="hidden lg:block sticky top-[77px] z-[25]">
                       <LeagueFilterBar
                         leagueTabs={leagueTabs}
                         selectedLeague={selectedLeague}

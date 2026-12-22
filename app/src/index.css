@@ -135,7 +135,6 @@
 
 .animate-tile-swap {
   animation: tile-lock-crossfade 155ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity;
 }
 
 .animate-live-beacon {

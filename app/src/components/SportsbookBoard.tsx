@@ -251,8 +251,8 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                   </div>
                 </div>
 
-                {/* High-Density 2-Row Matchup List */}
-                <div className="divide-y divide-[#272932]">
+                {/* High-Density 2-Row Matchup List (isolated stacking context so tiles always scroll under sticky headers) */}
+                <div className="relative z-0 isolate divide-y divide-[#272932]">
                   {section.games.map((game) => {
                     const isLockedGame = game.status !== 'UPCOMING';
                     const isFinalGame = game.status === 'FINAL';

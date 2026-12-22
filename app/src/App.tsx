@@ -35,6 +35,8 @@ import {
   mapFieldExposureRows,
   mapLeaderboardRows,
   mapRevealedPickToPlacedPick,
+  patchGameWithOddsRow,
+  patchGameWithScoreRow,
   toDbMarketType,
 } from './lib/mappers';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -539,58 +541,79 @@ export default function App() {
       .subscribe();
 
     let boardDebounceTimer: number | null = null;
-    let boardFetchInFlight = false;
-    let boardFetchPending = false;
     let boardDisposed = false;
+    const vigPct = Number(contest.vig_pct ?? 0.024);
 
-    const runBoardRefresh = async () => {
-      if (boardDisposed) return;
-      if (boardFetchInFlight) {
-        boardFetchPending = true;
-        return;
-      }
-      boardFetchInFlight = true;
-      try {
-        await fetchGamesBoard(contest);
-      } finally {
-        boardFetchInFlight = false;
-        if (boardFetchPending && !boardDisposed) {
-          boardFetchPending = false;
-          boardDebounceTimer = window.setTimeout(() => {
-            boardDebounceTimer = null;
-            void runBoardRefresh();
-          }, 2500);
-        }
-      }
-    };
-
-    const scheduleBoardRefresh = () => {
-      if (boardDisposed) return;
+    // Fallback refresh only for newly inserted games on today's slate or tab resume
+    const scheduleFullBoardRefresh = () => {
+      if (boardDisposed || document.hidden) return;
       if (boardDebounceTimer !== null) {
         window.clearTimeout(boardDebounceTimer);
       }
       boardDebounceTimer = window.setTimeout(() => {
         boardDebounceTimer = null;
-        void runBoardRefresh();
+        if (!boardDisposed && !document.hidden) {
+          void fetchGamesBoard(contest);
+        }
       }, 2500);
     };
 
+    const handleVisibilityChange = () => {
+      if (!document.hidden && !boardDisposed) {
+        void fetchGamesBoard(contest);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Row-level Realtime patching: apply payload.new directly in memory (0 extra GET queries)
     const boardChannel = supabase
       .channel(`board-updates-${contest.id}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'odds_current_games' },
-        scheduleBoardRefresh
+        (payload) => {
+          const row = payload.new as Record<string, unknown> | undefined;
+          const eventId = typeof row?.event_id === 'string' ? row.event_id : null;
+          if (!row || !eventId) return;
+
+          if (payload.eventType === 'INSERT') {
+            if (row.slate_date === contest.slate_date) {
+              scheduleFullBoardRefresh();
+            }
+            return;
+          }
+
+          setGames((prev) => {
+            const idx = prev.findIndex((g) => g.id === eventId);
+            if (idx === -1) return prev;
+            const next = [...prev];
+            next[idx] = patchGameWithOddsRow(prev[idx], row, vigPct);
+            return next;
+          });
+        }
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'game_scores' },
-        scheduleBoardRefresh
+        (payload) => {
+          const row = payload.new as Record<string, unknown> | undefined;
+          const eventId = typeof row?.event_id === 'string' ? row.event_id : null;
+          if (!row || !eventId) return;
+
+          setGames((prev) => {
+            const idx = prev.findIndex((g) => g.id === eventId);
+            if (idx === -1) return prev;
+            const next = [...prev];
+            next[idx] = patchGameWithScoreRow(prev[idx], row);
+            return next;
+          });
+        }
       )
       .subscribe();
 
     return () => {
       boardDisposed = true;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (boardDebounceTimer !== null) {
         window.clearTimeout(boardDebounceTimer);
       }

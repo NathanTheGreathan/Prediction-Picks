@@ -521,3 +521,208 @@ export function extractRpcErrorCode(message: string): string {
   const match = message.match(/^([A-Z0-9_]+):/);
   return match ? match[1] : 'UNKNOWN_ERROR';
 }
+
+export function applyVigProb(
+  fairProb: number | null | undefined,
+  vigPct = 0.024
+): number | null {
+  if (fairProb === null || fairProb === undefined) return null;
+  const p = Number(fairProb);
+  if (!Number.isFinite(p) || p <= 0 || p >= 1) return null;
+  return Number(Math.min(p * (1 + vigPct), 0.995).toFixed(4));
+}
+
+export function probToAmerican(prob: number | null | undefined): number | null {
+  if (prob === null || prob === undefined) return null;
+  const p = Number(prob);
+  if (!Number.isFinite(p) || p <= 0 || p >= 1) return null;
+  return p >= 0.5
+    ? -Math.round((100 * p) / (1 - p))
+    : Math.round((100 * (1 - p)) / p);
+}
+
+function toFiniteNumberOrNull(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Patches a single Game directly from a Supabase Realtime `odds_current_games`
+ * payload without triggering any additional REST queries.
+ */
+export function patchGameWithOddsRow(
+  game: Game,
+  row: Record<string, unknown>,
+  vigPct = 0.024
+): Game {
+  const rawStatus =
+    typeof row.status === 'string' && row.status.trim().length > 0
+      ? row.status.toUpperCase()
+      : game.rawStatus;
+  const isVoided = VOID_STATUSES.has(rawStatus);
+  const isLocked =
+    Boolean(row.is_locked ?? game.isLocked) ||
+    rawStatus !== 'OPEN_PREGAME' ||
+    game.status === 'LIVE' ||
+    game.status === 'FINAL' ||
+    isVoided;
+
+  let status: GameStatus = game.status;
+  if (isVoided) {
+    status = 'VOID';
+  } else if (FINAL_STATUSES.has(rawStatus)) {
+    status = 'FINAL';
+  } else if (isLocked && status === 'UPCOMING') {
+    status = 'LIVE';
+  }
+
+  const mlHomeFair = toFiniteNumberOrNull(row.ml_home_prob);
+  const mlAwayFair = toFiniteNumberOrNull(row.ml_away_prob);
+  const spreadLineRaw = toFiniteNumberOrNull(row.spread_line);
+  const spreadHomeFair = toFiniteNumberOrNull(row.spread_home_prob);
+  const spreadAwayFair = toFiniteNumberOrNull(row.spread_away_prob);
+  const totalLineRaw = toFiniteNumberOrNull(row.total_line);
+  const totalOverFair = toFiniteNumberOrNull(row.total_over_prob);
+  const totalUnderFair = toFiniteNumberOrNull(row.total_under_prob);
+
+  const mlHomeProb = applyVigProb(mlHomeFair, vigPct);
+  const mlAwayProb = applyVigProb(mlAwayFair, vigPct);
+  const spreadHomeProb = applyVigProb(spreadHomeFair, vigPct);
+  const spreadAwayProb = applyVigProb(spreadAwayFair, vigPct);
+  const totalOverProb = applyVigProb(totalOverFair, vigPct);
+  const totalUnderProb = applyVigProb(totalUnderFair, vigPct);
+
+  const mlHomeAmerican = isVoided ? null : probToAmerican(mlHomeProb);
+  const mlAwayAmerican = isVoided ? null : probToAmerican(mlAwayProb);
+  const spreadHomeAmerican = isVoided ? null : probToAmerican(spreadHomeProb);
+  const spreadAwayAmerican = isVoided ? null : probToAmerican(spreadAwayProb);
+  const totalOverAmerican = isVoided ? null : probToAmerican(totalOverProb);
+  const totalUnderAmerican = isVoided ? null : probToAmerican(totalUnderProb);
+
+  const homeSpread = spreadLineRaw ?? game.odds.spread.homeLine;
+  const awaySpread = homeSpread === 0 ? 0 : Number((-homeSpread).toFixed(2));
+  const totalLine = totalLineRaw ?? game.odds.total.line;
+
+  return {
+    ...game,
+    status,
+    rawStatus,
+    isLocked,
+    startTimeLabel:
+      status === 'LIVE'
+        ? game.liveNote || 'LIVE'
+        : status === 'FINAL'
+        ? 'FINAL'
+        : status === 'VOID'
+        ? rawStatus === 'POSTPONED'
+          ? 'POSTPONED'
+          : 'VOIDED'
+        : game.startTimeLabel,
+    odds: {
+      spread: {
+        ...game.odds.spread,
+        awayLine: awaySpread,
+        awayOdds: spreadAwayAmerican ?? 0,
+        awayProb: spreadAwayProb ?? undefined,
+        homeLine: homeSpread,
+        homeOdds: spreadHomeAmerican ?? 0,
+        homeProb: spreadHomeProb ?? undefined,
+        available:
+          !isVoided &&
+          !isLocked &&
+          spreadLineRaw !== null &&
+          spreadHomeAmerican !== null &&
+          spreadAwayAmerican !== null,
+      },
+      moneyline: {
+        ...game.odds.moneyline,
+        awayOdds: mlAwayAmerican ?? 0,
+        awayProb: mlAwayProb ?? undefined,
+        homeOdds: mlHomeAmerican ?? 0,
+        homeProb: mlHomeProb ?? undefined,
+        available:
+          !isVoided &&
+          !isLocked &&
+          mlHomeAmerican !== null &&
+          mlAwayAmerican !== null,
+      },
+      total: {
+        ...game.odds.total,
+        line: totalLine,
+        overOdds: totalOverAmerican ?? 0,
+        overProb: totalOverProb ?? undefined,
+        underOdds: totalUnderAmerican ?? 0,
+        underProb: totalUnderProb ?? undefined,
+        available:
+          !isVoided &&
+          !isLocked &&
+          totalLineRaw !== null &&
+          totalOverAmerican !== null &&
+          totalUnderAmerican !== null,
+      },
+    },
+  };
+}
+
+/**
+ * Patches a single Game directly from a Supabase Realtime `game_scores`
+ * payload without triggering any additional REST queries.
+ */
+export function patchGameWithScoreRow(
+  game: Game,
+  row: Record<string, unknown>
+): Game {
+  const scoreStatus =
+    typeof row.score_status === 'string' ? row.score_status.toUpperCase() : null;
+  const statusDetail =
+    typeof row.status_detail === 'string' ? row.status_detail : null;
+  const period = toFiniteNumberOrNull(row.period);
+  const clock = typeof row.clock === 'string' ? row.clock : null;
+  const awayScore = toFiniteNumberOrNull(row.away_score);
+  const homeScore = toFiniteNumberOrNull(row.home_score);
+  const awayAbbrRaw =
+    typeof row.away_team_abbr === 'string' ? row.away_team_abbr : null;
+  const homeAbbrRaw =
+    typeof row.home_team_abbr === 'string' ? row.home_team_abbr : null;
+
+  let status: GameStatus = game.status;
+  if (scoreStatus === 'POST') {
+    status = 'FINAL';
+  } else if (scoreStatus === 'IN' && status !== 'VOID' && status !== 'FINAL') {
+    status = 'LIVE';
+  }
+
+  let liveNote = game.liveNote;
+  if (status === 'LIVE') {
+    liveNote =
+      statusDetail ||
+      (period && clock ? `P${period} ${clock}` : game.liveNote || 'LIVE');
+  } else if (status === 'FINAL') {
+    liveNote = statusDetail || 'FINAL';
+  }
+
+  const hasScore = awayScore !== null && homeScore !== null;
+
+  return {
+    ...game,
+    status,
+    isLocked: status === 'FINAL' || status === 'LIVE' ? true : game.isLocked,
+    liveNote,
+    startTimeLabel:
+      status === 'LIVE'
+        ? liveNote || 'LIVE'
+        : status === 'FINAL'
+        ? 'FINAL'
+        : game.startTimeLabel,
+    away: awayAbbrRaw
+      ? { ...game.away, abbr: deriveTeamAbbr(game.away.fullName, awayAbbrRaw, game.league) }
+      : game.away,
+    home: homeAbbrRaw
+      ? { ...game.home, abbr: deriveTeamAbbr(game.home.fullName, homeAbbrRaw, game.league) }
+      : game.home,
+    score: hasScore
+      ? { away: awayScore, home: homeScore }
+      : game.score,
+  };
+}

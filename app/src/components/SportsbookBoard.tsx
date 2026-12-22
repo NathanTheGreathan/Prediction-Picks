@@ -235,7 +235,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
             {groupedSections.map((section) => (
               <div key={section.league}>
                 {/* Sticky Fixed 3-Column Header (Spread | Total | Money — zero reflow across live/final/blowouts) */}
-                <div className="sticky top-[117px] z-10 bg-[#0B0C0E] border-b border-[#272932] grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center px-3 h-7">
+                <div className="sticky top-[77px] lg:top-[117px] z-10 bg-[#0B0C0E] border-b border-[#272932] grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center px-3 h-7">
                   <h2 className="text-[12px] font-bold text-[#F5F6F8]">
                     {section.league}
                   </h2>

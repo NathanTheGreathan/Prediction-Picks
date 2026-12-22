@@ -61,7 +61,7 @@ export const LeagueFilterBar: React.FC<LeagueFilterBarProps> = ({
   }, [selectedLeague]);
 
   return (
-    <div className="bg-[#141519] border-b border-[#272932] lg:border lg:rounded-t-md">
+    <div className="bg-[#141519] border-t border-[#272932] lg:border lg:rounded-t-md">
       <div
         ref={leagueScrollRef}
         role="tablist"

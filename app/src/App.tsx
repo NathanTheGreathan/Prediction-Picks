@@ -1150,16 +1150,16 @@ export default function App() {
     () => visibleGames.filter((g) => g.status === 'LIVE').length,
     [visibleGames]
   );
-  const lockedGames = useMemo(
-    () => visibleGames.filter((g) => g.status !== 'UPCOMING'),
-    [visibleGames]
-  );
   const boardBadgeCount = liveGameCount > 0 ? liveGameCount : visibleGames.length;
-  const hasBottomUtilityStrip = betSlip.length > 0 || lockedGames.length > 0;
 
-  const mainBottomPaddingClass = hasBottomUtilityStrip
-    ? 'pb-[calc(112px+env(safe-area-inset-bottom,0px))] lg:pb-10'
-    : 'pb-[calc(68px+env(safe-area-inset-bottom,0px))] lg:pb-10';
+  const mainBottomPaddingClass =
+    activeTab === 'BOARD'
+      ? betSlip.length > 0
+        ? 'pb-[calc(152px+env(safe-area-inset-bottom,0px))] lg:pb-10'
+        : 'pb-[calc(108px+env(safe-area-inset-bottom,0px))] lg:pb-10'
+      : betSlip.length > 0
+      ? 'pb-[calc(112px+env(safe-area-inset-bottom,0px))] lg:pb-10'
+      : 'pb-[calc(68px+env(safe-area-inset-bottom,0px))] lg:pb-10';
 
   const desktopDeploymentPct =
     minDeployment > 0 ? Math.min(100, Math.round((userTotalWagered / minDeployment) * 100)) : 100;
@@ -1281,7 +1281,7 @@ export default function App() {
 
                 {activeTab === 'BOARD' && (
                   <div>
-                    <div className="sticky top-[77px] z-20">
+                    <div className="hidden lg:block sticky top-[77px] z-20">
                       <LeagueFilterBar
                         leagueTabs={leagueTabs}
                         selectedLeague={selectedLeague}
@@ -1510,16 +1510,6 @@ export default function App() {
           onOpenSlip={handleOpenSlipDrawer}
           boardBadgeCount={boardBadgeCount}
           liveGameCount={liveGameCount}
-          lockedGameCount={lockedGames.length}
-          onOpenFieldExposure={
-            lockedGames.length > 0
-              ? () => {
-                  const firstLive =
-                    lockedGames.find((g) => g.status === 'LIVE') ?? lockedGames[0];
-                  if (firstLive) setExposureGameId(firstLive.id);
-                }
-              : undefined
-          }
           leagueTabs={leagueTabs}
           selectedLeague={selectedLeague}
           onSelectLeague={(league) => navigateWithHistory({ league })}

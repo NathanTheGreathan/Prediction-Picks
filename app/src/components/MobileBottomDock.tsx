@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  BarChart3,
   Check,
   Home,
   LayoutGrid,
@@ -16,7 +15,7 @@ import { formatChips } from '../engine/bettingEngine';
 import { ALL_LEAGUES } from '../lib/mappers';
 import { DbContest } from '../types/supabase';
 import { League, MainTab } from '../types/wager';
-import { LeagueTabItem } from './LeagueFilterBar';
+import { LeagueFilterBar, LeagueTabItem } from './LeagueFilterBar';
 
 interface MobileBottomDockProps {
   activeTab: MainTab;
@@ -26,8 +25,6 @@ interface MobileBottomDockProps {
   onOpenSlip: () => void;
   boardBadgeCount?: number;
   liveGameCount?: number;
-  lockedGameCount?: number;
-  onOpenFieldExposure?: () => void;
   leagueTabs: LeagueTabItem[];
   selectedLeague: League | 'ALL';
   onSelectLeague: (league: League | 'ALL') => void;
@@ -51,8 +48,9 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
   onOpenSlip,
   boardBadgeCount = 0,
   liveGameCount = 0,
-  lockedGameCount = 0,
-  onOpenFieldExposure,
+  leagueTabs,
+  selectedLeague,
+  onSelectLeague,
   simSheetOpen,
   setSimSheetOpen,
   activeLeagues,
@@ -83,61 +81,38 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
     { id: 'LEADERBOARD', label: 'Standings', icon: Trophy },
   ];
 
-  const showUtilityStrip = betSlipCount > 0 || (lockedGameCount > 0 && Boolean(onOpenFieldExposure));
-
   return (
     <>
-      {/* Fixed Mobile Bottom Bar + Collapsed Gold-Accented Bet Slip & Exposure Strip */}
+      {/* Fixed Mobile Bottom Bar: Collapsed Bet Slip + Board League Tabs + 4-Tab Nav */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none">
         <div className="max-w-[430px] mx-auto pointer-events-auto flex flex-col">
-          {/* Collapsed Mobile Bet Slip / Field Exposure Trigger Bar */}
-          {showUtilityStrip && (
-            <div
-              className={`w-full bg-[#141519] px-3 h-11 flex items-center justify-between gap-2 ${
-                betSlipCount > 0 ? 'border-t-2 border-[#D4AF37]' : 'border-t border-[#272932]'
-              }`}
+          {/* Collapsed Mobile Bet Slip Bar */}
+          {betSlipCount > 0 && (
+            <button
+              type="button"
+              onClick={onOpenSlip}
+              className="w-full bg-[#141519] border-t-2 border-[#D4AF37] px-3.5 h-11 flex items-center justify-between gap-3 text-left transition-[background-color] duration-150 ease-snappy hover:bg-[#1C1E24]"
             >
-              {betSlipCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={onOpenSlip}
-                  className="flex items-center justify-between gap-2 flex-1 min-w-0 h-full text-left"
-                >
-                  <div className="flex items-center gap-1.5 min-w-0 text-[13px] tabular-nums">
-                    <span className="font-bold text-[#F5F6F8]">Bet slip</span>
-                    <span className="text-[#6E727D]" aria-hidden="true">•</span>
-                    <span className="font-semibold text-[#E5C158] truncate">
-                      {betSlipCount} {betSlipCount === 1 ? 'pick' : 'picks'} · {formatChips(totalSlipStake)}
-                    </span>
-                  </div>
-                  <span className="h-7 px-2.5 rounded-md bg-[#D4AF37] text-[#0B0C0E] font-bold text-[12px] inline-flex items-center shrink-0">
-                    Open slip
-                  </span>
-                </button>
-              ) : (
-                <div className="text-[12px] text-[#9A9EA8] tabular-nums truncate">
-                  {liveGameCount > 0 ? (
-                    <span className="inline-flex items-center gap-1.5 text-[#F5F6F8] font-semibold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-live-beacon" aria-hidden="true" />
-                      {liveGameCount} live · Tip-off picks revealed
-                    </span>
-                  ) : (
-                    <span>{lockedGameCount} locked games · Picks revealed</span>
-                  )}
-                </div>
-              )}
+              <div className="flex items-center gap-2 min-w-0 text-[13px] tabular-nums">
+                <span className="font-bold text-[#F5F6F8]">Bet slip</span>
+                <span className="text-[#6E727D]" aria-hidden="true">•</span>
+                <span className="font-semibold text-[#E5C158] truncate">
+                  {betSlipCount} {betSlipCount === 1 ? 'pick' : 'picks'} · {formatChips(totalSlipStake)}
+                </span>
+              </div>
+              <span className="h-7 px-3 rounded-md bg-[#D4AF37] text-[#0B0C0E] font-bold text-[12px] inline-flex items-center shrink-0">
+                Open slip
+              </span>
+            </button>
+          )}
 
-              {lockedGameCount > 0 && onOpenFieldExposure && (
-                <button
-                  type="button"
-                  onClick={onOpenFieldExposure}
-                  className="h-7 px-2.5 rounded-md bg-[#1C1E24] border border-[#272932] hover:border-[#D4AF37] text-[#F5F6F8] font-semibold text-[11px] inline-flex items-center gap-1 shrink-0 transition-[border-color] duration-150"
-                >
-                  <BarChart3 className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
-                  <span>Exposure</span>
-                </button>
-              )}
-            </div>
+          {/* One-Handed League Navigation (Board tab only, directly above bottom tabs) */}
+          {activeTab === 'BOARD' && (
+            <LeagueFilterBar
+              leagueTabs={leagueTabs}
+              selectedLeague={selectedLeague}
+              onSelectLeague={onSelectLeague}
+            />
           )}
 
           {/* 4-Tab Sticky Bottom Navigation Bar */}

@@ -72,7 +72,7 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
       setIsVisible(false);
       closeTimer = window.setTimeout(() => {
         setShouldRender(false);
-      }, 210);
+      }, 260);
     }
 
     return () => {
@@ -165,7 +165,7 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end lg:items-stretch justify-center lg:justify-end transition-[opacity,background-color] duration-[180ms] ease-out ${
+      className={`fixed inset-0 z-50 flex items-end justify-center transition-[opacity,background-color] duration-[220ms] ease-out ${
         isVisible
           ? 'bg-black/80 opacity-100 pointer-events-auto'
           : 'bg-black/0 opacity-0 pointer-events-none'
@@ -177,12 +177,14 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
     >
       <section
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-[430px] lg:max-w-[440px] max-h-[88vh] lg:max-h-none lg:h-full bg-[#141519] border-t lg:border-t-0 lg:border-l border-[#272932] rounded-t-xl lg:rounded-none flex flex-col transform transition-[transform] duration-[230ms] ease-spring ${
-          isVisible
-            ? 'translate-y-0 lg:translate-x-0'
-            : 'translate-y-full lg:translate-y-0 lg:translate-x-full'
+        className={`w-full max-w-[460px] max-h-[86vh] bg-[#141519] border-t border-x border-[#272932] rounded-t-xl flex flex-col transition-transform duration-[260ms] ease-spring will-change-transform ${
+          isVisible ? 'translate-y-0' : 'translate-y-full'
         }`}
       >
+        {/* Subtle Bottom-Sheet Drag Handle */}
+        <div className="pt-2.5 pb-0.5 flex justify-center shrink-0">
+          <div className="w-9 h-1 rounded-full bg-[#353845]" aria-hidden="true" />
+        </div>
         {/* Header */}
         <header className="px-4 py-3 border-b border-[#272932] flex items-start justify-between gap-2 shrink-0">
           <div className="min-w-0 space-y-1">

@@ -32,6 +32,8 @@ interface SportsbookBoardProps {
   openGameHeatByGame: Record<string, OpenGameHeatSummary>;
   isSyncing?: boolean;
   recoveringGameIds?: string[];
+  searchQuery?: string;
+  onClearSearch?: () => void;
   onToggleSelection: (game: Game, market: MarketType, side: SelectionSide) => void;
   onOpenExposure: (game: Game) => void;
 }
@@ -101,6 +103,8 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
   openGameHeatByGame,
   isSyncing = false,
   recoveringGameIds = [],
+  searchQuery = '',
+  onClearSearch,
   onToggleSelection,
   onOpenExposure,
 }) => {
@@ -111,23 +115,46 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
     [recoveringGameIds]
   );
 
-  const filteredGames = useMemo(
-    () =>
-      selectedLeague === 'ALL'
-        ? games
-        : games.filter((g) => g.league === selectedLeague),
-    [games, selectedLeague]
-  );
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+
+  const filteredGames = useMemo(() => {
+    if (normalizedSearch.length > 0) {
+      return games.filter((g) => {
+        const haystack = [
+          g.league,
+          g.away.name,
+          g.away.fullName,
+          g.away.city,
+          g.away.abbr,
+          g.home.name,
+          g.home.fullName,
+          g.home.city,
+          g.home.abbr,
+          `${g.away.abbr} @ ${g.home.abbr}`,
+          `${g.away.name} vs ${g.home.name}`,
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(normalizedSearch);
+      });
+    }
+    return selectedLeague === 'ALL'
+      ? games
+      : games.filter((g) => g.league === selectedLeague);
+  }, [games, selectedLeague, normalizedSearch]);
 
   const groupedSections = useMemo(() => {
-    const order = selectedLeague === 'ALL' ? LEAGUE_DISPLAY_ORDER : [selectedLeague];
+    const order =
+      normalizedSearch.length > 0 || selectedLeague === 'ALL'
+        ? LEAGUE_DISPLAY_ORDER
+        : [selectedLeague];
     return order
       .map((league) => ({
         league,
         games: filteredGames.filter((g) => g.league === league),
       }))
       .filter((section) => section.games.length > 0);
-  }, [filteredGames, selectedLeague]);
+  }, [filteredGames, selectedLeague, normalizedSearch]);
 
   const slipKeys = useMemo(() => new Set(betSlip.map((b) => b.key)), [betSlip]);
 
@@ -221,14 +248,22 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
         {groupedSections.length === 0 ? (
           <div className="bg-[#141519] border-b lg:border lg:border-t-0 border-[#272932] lg:rounded-b-md p-8 text-center space-y-3">
             <p className="text-[14px] font-semibold text-[#F5F6F8]">
-              No games visible with current league filters.
+              {normalizedSearch
+                ? `No games match "${searchQuery.trim()}".`
+                : 'No games visible with current league filters.'}
             </p>
             <button
               type="button"
-              onClick={() => setSelectedLeague('ALL')}
-              className="h-9 px-4 text-[12px] font-bold rounded-md bg-[#D4AF37] text-[#0B0C0E] hover:bg-[#E5C158] active:scale-[0.97] transition-[background-color,transform] duration-[130ms] ease-snappy"
+              onClick={() => {
+                if (normalizedSearch && onClearSearch) {
+                  onClearSearch();
+                } else {
+                  setSelectedLeague('ALL');
+                }
+              }}
+              className="h-9 px-4 text-[12px] font-bold rounded-md bg-[#D4AF37] text-[#0B0C0E] hover:bg-[#E5C158] active:scale-[0.97] transition-[background-color,scale] duration-[130ms] ease-snappy"
             >
-              Show all leagues
+              {normalizedSearch ? 'Clear search' : 'Show all leagues'}
             </button>
           </div>
         ) : (
@@ -345,7 +380,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                           aria-pressed={isSelected}
                           aria-label={tileLabel}
                           title={tileLabel}
-                          className={`relative w-full h-[44px] px-1 rounded-md border text-center tabular-nums transition-[background-color,border-color,color,transform] duration-[130ms] ease-snappy flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] ${
+                          className={`relative w-full h-[44px] px-1 rounded-md border text-center tabular-nums transition-[background-color,border-color,color,scale] duration-[130ms] ease-snappy flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] ${
                             isSelected
                               ? 'bg-[#D4AF37]/[0.14] border-[#D4AF37] text-[#E5C158] active:scale-[0.97]'
                               : won

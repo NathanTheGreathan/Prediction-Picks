@@ -191,7 +191,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
               aria-checked={active}
               disabled={disabled}
               onClick={() => onUpdateStake(item.key, preset)}
-              className={`h-9 rounded-md border text-[12px] font-bold tabular-nums transition-[background-color,border-color,color,transform] duration-[130ms] ease-snappy focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] ${
+              className={`h-9 rounded-md border text-[12px] font-bold tabular-nums transition-[background-color,border-color,color,scale] duration-[130ms] ease-snappy focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] ${
                 active
                   ? 'bg-[#D4AF37]/[0.14] border-[#D4AF37] text-[#E5C158] active:scale-[0.97]'
                   : disabled
@@ -214,7 +214,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
           }
           disabled={!canDecrement}
           aria-label="Decrease wager by 500 chips"
-          className="h-10 px-3 rounded-md border border-[#272932] bg-[#1C1E24] hover:border-[#3A3D4A] text-[#F5F6F8] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-1 text-[12px] font-semibold tabular-nums transition-[border-color,transform] duration-[130ms] ease-snappy active:scale-[0.97]"
+          className="h-10 px-3 rounded-md border border-[#272932] bg-[#1C1E24] hover:border-[#3A3D4A] text-[#F5F6F8] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-1 text-[12px] font-semibold tabular-nums transition-[border-color,scale] duration-[130ms] ease-snappy active:scale-[0.97]"
         >
           <Minus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>500</span>
@@ -255,7 +255,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
           }
           disabled={!canIncrement}
           aria-label="Increase wager by 500 chips"
-          className="h-10 px-3 rounded-md border border-[#272932] bg-[#1C1E24] hover:border-[#3A3D4A] text-[#F5F6F8] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-1 text-[12px] font-semibold tabular-nums transition-[border-color,transform] duration-[130ms] ease-snappy active:scale-[0.97]"
+          className="h-10 px-3 rounded-md border border-[#272932] bg-[#1C1E24] hover:border-[#3A3D4A] text-[#F5F6F8] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-1 text-[12px] font-semibold tabular-nums transition-[border-color,scale] duration-[130ms] ease-snappy active:scale-[0.97]"
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>500</span>
@@ -302,7 +302,7 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
       setIsVisible(false);
       closeTimer = window.setTimeout(() => {
         setShouldRender(false);
-      }, 210);
+      }, 260);
     }
 
     return () => {
@@ -364,7 +364,7 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
       <section
         aria-label="Bet slip drawer"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-[430px] lg:max-w-[400px] bg-[#141519] border-t lg:border-t-0 lg:border-l border-[#272932] rounded-t-xl lg:rounded-none flex flex-col max-h-[88vh] lg:max-h-none lg:h-full transform transition-[transform] duration-[230ms] ease-spring ${
+        className={`w-full max-w-[430px] lg:max-w-[400px] bg-[#141519] border-t lg:border-t-0 lg:border-l border-[#272932] rounded-t-xl lg:rounded-none flex flex-col max-h-[88vh] lg:max-h-none lg:h-full transition-transform duration-[260ms] ease-spring will-change-transform ${
           isVisible
             ? 'translate-y-0 lg:translate-x-0'
             : 'translate-y-full lg:translate-y-0 lg:translate-x-full'
@@ -440,7 +440,7 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
             type="button"
             onClick={onPlacePicks}
             disabled={!validation.valid || betSlip.length === 0 || submitting}
-            className="w-full h-11 px-4 rounded-md bg-[#D4AF37] hover:bg-[#E5C158] disabled:bg-[#1C1E24] disabled:text-[#6E727D] disabled:cursor-not-allowed text-[#0B0C0E] font-bold text-[14px] inline-flex items-center justify-center transition-[background-color,transform] duration-[130ms] ease-snappy active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E5C158]"
+            className="w-full h-11 px-4 rounded-md bg-[#D4AF37] hover:bg-[#E5C158] disabled:bg-[#1C1E24] disabled:text-[#6E727D] disabled:cursor-not-allowed text-[#0B0C0E] font-bold text-[14px] inline-flex items-center justify-center transition-[background-color,scale] duration-[130ms] ease-snappy active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E5C158]"
           >
             <span className="tabular-nums">
               {submitting

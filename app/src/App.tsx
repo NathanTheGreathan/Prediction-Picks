@@ -145,6 +145,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<MainTab>('HUB');
   const [picksSubTab, setPicksSubTab] = useState<PicksSubTab>('OPEN');
   const [selectedLeague, setSelectedLeague] = useState<League | 'ALL'>('ALL');
+  const [boardSearchQuery, setBoardSearchQuery] = useState('');
 
   const [mobileSlipOpen, setMobileSlipOpen] = useState(false);
   const [simSheetOpen, setSimSheetOpen] = useState(false);
@@ -1353,6 +1354,8 @@ export default function App() {
                         leagueTabs={leagueTabs}
                         selectedLeague={selectedLeague}
                         onSelectLeague={(league) => navigateWithHistory({ league })}
+                        searchQuery={boardSearchQuery}
+                        onSearchChange={setBoardSearchQuery}
                       />
                     </div>
                     <SportsbookBoard
@@ -1365,6 +1368,8 @@ export default function App() {
                       openGameHeatByGame={openGameHeatByGame}
                       isSyncing={syncingBoard}
                       recoveringGameIds={recoveringGameIds}
+                      searchQuery={boardSearchQuery}
+                      onClearSearch={() => setBoardSearchQuery('')}
                       onToggleSelection={handleToggleSelection}
                       onOpenExposure={(game) => setExposureGameId(game.id)}
                     />
@@ -1449,23 +1454,17 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 divide-x divide-[#272932] border-b border-[#272932] text-center tabular-nums">
-                <div className="py-2.5 px-2">
+              <div className="grid grid-cols-2 divide-x divide-[#272932] border-b border-[#272932] text-center tabular-nums">
+                <div className="py-2.5 px-3">
                   <div className="text-[11px] text-[#9A9EA8]">Total</div>
-                  <div className="font-broadcast text-[20px] font-bold text-[#F5F6F8] leading-tight">
-                    {formatShortChips(userTotalStack)}
+                  <div className="font-broadcast text-[22px] font-bold text-[#F5F6F8] leading-tight">
+                    {formatChips(userTotalStack)}
                   </div>
                 </div>
-                <div className="py-2.5 px-2">
-                  <div className="text-[11px] text-[#9A9EA8]">Avail</div>
-                  <div className="font-broadcast text-[20px] font-bold text-[#F5F6F8] leading-tight">
-                    {formatShortChips(userAvailableChips)}
-                  </div>
-                </div>
-                <div className="py-2.5 px-2">
-                  <div className="text-[11px] text-[#9A9EA8]">Pending</div>
-                  <div className="font-broadcast text-[20px] font-bold text-[#9A9EA8] leading-tight">
-                    {formatShortChips(userPendingChips)}
+                <div className="py-2.5 px-3">
+                  <div className="text-[11px] text-[#9A9EA8]">Available</div>
+                  <div className="font-broadcast text-[22px] font-bold text-[#E5C158] leading-tight">
+                    {formatChips(userAvailableChips)}
                   </div>
                 </div>
               </div>
@@ -1580,6 +1579,8 @@ export default function App() {
           leagueTabs={leagueTabs}
           selectedLeague={selectedLeague}
           onSelectLeague={(league) => navigateWithHistory({ league })}
+          boardSearchQuery={boardSearchQuery}
+          onBoardSearchChange={setBoardSearchQuery}
           simSheetOpen={simSheetOpen}
           setSimSheetOpen={setSimSheetOpen}
           activeLeagues={activeLeagues}

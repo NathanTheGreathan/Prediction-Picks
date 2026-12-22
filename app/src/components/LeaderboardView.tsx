@@ -200,7 +200,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                             </div>
                           </div>
                           <ChevronDown
-                            className={`w-4 h-4 text-[#6E727D] transition-[transform] duration-150 ease-snappy ${
+                            className={`w-4 h-4 text-[#6E727D] transition-transform duration-150 ease-snappy ${
                               isExpanded ? 'rotate-180' : ''
                             }`}
                             aria-hidden="true"
@@ -518,7 +518,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                           </div>
                         </div>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-[#6E727D] shrink-0 transition-[transform] duration-150 ease-snappy ${
+                          className={`w-3.5 h-3.5 text-[#6E727D] shrink-0 transition-transform duration-150 ease-snappy ${
                             isExpanded ? 'rotate-180' : ''
                           }`}
                           aria-hidden="true"

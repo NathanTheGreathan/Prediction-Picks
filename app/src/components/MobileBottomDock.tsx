@@ -28,6 +28,8 @@ interface MobileBottomDockProps {
   leagueTabs: LeagueTabItem[];
   selectedLeague: League | 'ALL';
   onSelectLeague: (league: League | 'ALL') => void;
+  boardSearchQuery?: string;
+  onBoardSearchChange?: (query: string) => void;
   simSheetOpen: boolean;
   setSimSheetOpen: (open: boolean) => void;
   activeLeagues: League[];
@@ -51,6 +53,8 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
   leagueTabs,
   selectedLeague,
   onSelectLeague,
+  boardSearchQuery = '',
+  onBoardSearchChange,
   simSheetOpen,
   setSimSheetOpen,
   activeLeagues,
@@ -112,6 +116,8 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               leagueTabs={leagueTabs}
               selectedLeague={selectedLeague}
               onSelectLeague={onSelectLeague}
+              searchQuery={boardSearchQuery}
+              onSearchChange={onBoardSearchChange}
             />
           )}
 

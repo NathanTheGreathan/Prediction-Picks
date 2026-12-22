@@ -306,7 +306,7 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
                               {formatCompactFlow(summary.totalChips)}
                             </span>
                             <ChevronDown
-                              className={`w-3.5 h-3.5 text-[#6E727D] transition-[transform] duration-150 ease-snappy ${
+                              className={`w-3.5 h-3.5 text-[#6E727D] transition-transform duration-150 ease-snappy ${
                                 isOpen ? 'rotate-180' : ''
                               }`}
                               aria-hidden="true"

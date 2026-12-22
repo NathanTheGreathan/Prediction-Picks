@@ -151,15 +151,21 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
 
           {isAuthenticated ? (
             <div
-              className="h-8 px-2.5 rounded-md bg-[#1C1E24] border border-[#272932] flex items-center gap-2 tabular-nums whitespace-nowrap"
+              className="h-9 rounded-md bg-[#1C1E24] border border-[#272932] grid grid-cols-2 divide-x divide-[#272932] tabular-nums whitespace-nowrap overflow-hidden"
               title={`Total stack: ${formatChips(totalStack)} · Available: ${formatChips(availableChips)} · Pending: ${formatChips(pendingChips)}`}
             >
-              <span className="font-broadcast text-[17px] font-bold text-[#F5F6F8] leading-none">
-                {formatChips(totalStack)}
-              </span>
-              <span className="text-[11px] text-[#9A9EA8] leading-none">
-                chips
-              </span>
+              <div className="px-2 flex flex-col justify-center leading-none">
+                <span className="text-[9px] font-medium text-[#9A9EA8]">Total</span>
+                <span className="font-broadcast text-[15px] font-bold text-[#F5F6F8] mt-0.5">
+                  {formatChips(totalStack)}
+                </span>
+              </div>
+              <div className="px-2 flex flex-col justify-center leading-none">
+                <span className="text-[9px] font-medium text-[#9A9EA8]">Avail</span>
+                <span className="font-broadcast text-[15px] font-bold text-[#E5C158] mt-0.5">
+                  {formatChips(availableChips)}
+                </span>
+              </div>
             </div>
           ) : (
             <button
@@ -189,16 +195,16 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           <div className="text-[#9A9EA8] whitespace-nowrap shrink-0 flex items-center gap-1.5">
             <span>
               <strong className="text-[#F5F6F8] font-semibold">
-                {formatShortChips(availableChips)}
+                {formatShortChips(totalStack)}
               </strong>{' '}
-              avail
+              total
             </span>
             <span className="text-[#3A3D4A]" aria-hidden="true">·</span>
             <span>
-              <strong className="text-[#F5F6F8] font-semibold">
-                {formatShortChips(pendingChips)}
+              <strong className="text-[#E5C158] font-semibold">
+                {formatShortChips(availableChips)}
               </strong>{' '}
-              pend
+              avail
             </span>
           </div>
 

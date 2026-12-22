@@ -2,52 +2,38 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Barlow Condensed", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --color-canvas: #070B14;
-  --color-surface-1: #0C1322;
-  --color-surface-2: #111B2E;
-  --color-surface-3: #09101E;
-  --color-border-subtle: #1C2A44;
-  --color-border-strong: #2A3E63;
-  --color-ink-primary: #F4F7FB;
-  --color-ink-secondary: #A7B6CC;
-  --color-ink-muted: #8093B0;
-  --color-gold: #DFB94E;
-  --color-gold-bright: #EACA6B;
-  --color-gold-soft: #F6E2A1;
-  --color-emerald-signal: #22C55E;
-  --color-sky-signal: #38BDF8;
-  --color-rose-signal: #F87171;
-  --color-amber-signal: #FBBF24;
+  --color-canvas: #0B0C0E;
+  --color-surface-1: #141519;
+  --color-surface-2: #1C1E24;
+  --color-surface-hover: #23262F;
+  --color-border-hairline: #272932;
+  --color-border-strong: #353845;
+  --color-ink-primary: #F5F6F8;
+  --color-ink-secondary: #9A9EA8;
+  --color-ink-muted: #6E727D;
+  --color-gold: #D4AF37;
+  --color-gold-bright: #E5C158;
+  --color-win: #22C55E;
+  --color-loss: #EF4444;
   --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-:root {
-  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  --surface-card-shadow: 0 10px 28px -12px rgba(2, 6, 16, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --ease-spring: cubic-bezier(0.18, 0.92, 0.24, 1.02);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--color-canvas);
-    color: var(--color-ink-primary);
+    background-color: #0B0C0E;
+    color: #F5F6F8;
     color-scheme: dark;
     overflow-x: clip;
   }
 
   body {
-    background-color: var(--color-canvas);
-    background-image: radial-gradient(
-      ellipse 90% 55% at 50% -10%,
-      rgba(56, 189, 248, 0.065),
-      rgba(223, 185, 78, 0.025) 45%,
-      transparent 72%
-    );
-    background-attachment: fixed;
+    background-color: #0B0C0E;
     overflow-x: clip;
   }
 
@@ -56,23 +42,121 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #070B14;
+    background: #0B0C0E;
   }
   ::-webkit-scrollbar-thumb {
-    background: #1C2A44;
+    background: #272932;
     border-radius: 3px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #2A3E63;
+    background: #3A3D4A;
   }
 }
 
-.surface-elevated {
-  box-shadow: var(--surface-card-shadow);
+/* Compositor-only live board micro-animations (transform & opacity only) */
+@keyframes odds-flash-fade {
+  0% {
+    opacity: 0.28;
+  }
+  20% {
+    opacity: 0.24;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
-.surface-inset-top {
-  box-shadow: var(--surface-highlight);
+@keyframes score-delta-pop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  32% {
+    transform: translateY(-1px) scale(1.12);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes score-highlight-fade {
+  0% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tile-lock-crossfade {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes live-beacon-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes sync-shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-odds-flash {
+  animation: odds-flash-fade 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: opacity;
+}
+
+.animate-score-pop {
+  animation: score-delta-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+.animate-score-highlight {
+  animation: score-highlight-fade 750ms ease-out forwards;
+  will-change: opacity;
+}
+
+.animate-tile-swap {
+  animation: tile-lock-crossfade 155ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-live-beacon {
+  animation: live-beacon-pulse 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.sync-shimmer-bar {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 246, 248, 0.08) 50%,
+    transparent 100%
+  );
+  animation: sync-shimmer-sweep 1.1s linear infinite;
+  will-change: transform;
+}
+
+.font-broadcast {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular-nums {

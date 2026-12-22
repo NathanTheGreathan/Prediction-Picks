@@ -1,248 +1,265 @@
-import React, { useId } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Game, League, PlacedPick } from '../types/wager';
 import { getTeamColors } from '../utils/teamColors';
+import { deriveTeamAbbr } from '../utils/teamNames';
 
 type SportIconLeague = League | 'MLB' | 'NCAAF' | 'NCAAB' | 'UFC';
+type ProLogoLeague = 'NBA' | 'NFL' | 'NHL' | 'MLB';
 
 export interface TeamSportIconProps {
   league: SportIconLeague;
   teamName: string;
-  primaryColor: string;
-  secondaryColor: string;
+  abbr?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
   size?: number;
   className?: string;
 }
 
-function hexToRelativeLuminance(hex: string): number {
-  const clean = hex.trim().replace('#', '');
-  const full =
-    clean.length === 3
-      ? clean
-          .split('')
-          .map((c) => c + c)
-          .join('')
-      : clean;
-  if (!/^[0-9a-fA-F]{6}$/.test(full)) {
-    return 0.5;
+function normalizeLookupKey(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[.'’`]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/**
+ * Maps full team names, mascot names, and standard abbreviations from app_games_board
+ * to ESPN's exact public CDN logo slugs:
+ * https://a.espncdn.com/i/teamlogos/{league}/500/{slug}.png
+ */
+export const TEAM_ABBR_MAP: Record<ProLogoLeague, Record<string, string>> = {
+  NBA: {
+    'atlanta hawks': 'atl', hawks: 'atl', atl: 'atl',
+    'boston celtics': 'bos', celtics: 'bos', bos: 'bos',
+    'brooklyn nets': 'bkn', nets: 'bkn', bkn: 'bkn', brk: 'bkn',
+    'charlotte hornets': 'cha', hornets: 'cha', cha: 'cha', cho: 'cha',
+    'chicago bulls': 'chi', bulls: 'chi', chi: 'chi',
+    'cleveland cavaliers': 'cle', cavaliers: 'cle', cavs: 'cle', cle: 'cle',
+    'dallas mavericks': 'dal', mavericks: 'dal', mavs: 'dal', dal: 'dal',
+    'denver nuggets': 'den', nuggets: 'den', den: 'den',
+    'detroit pistons': 'det', pistons: 'det', det: 'det',
+    'golden state warriors': 'gs', warriors: 'gs', gsw: 'gs', gs: 'gs',
+    'houston rockets': 'hou', rockets: 'hou', hou: 'hou',
+    'indiana pacers': 'ind', pacers: 'ind', ind: 'ind',
+    'los angeles clippers': 'lac', 'la clippers': 'lac', clippers: 'lac', lac: 'lac',
+    'los angeles lakers': 'lal', 'la lakers': 'lal', lakers: 'lal', lal: 'lal',
+    'memphis grizzlies': 'mem', grizzlies: 'mem', mem: 'mem',
+    'miami heat': 'mia', heat: 'mia', mia: 'mia',
+    'milwaukee bucks': 'mil', bucks: 'mil', mil: 'mil',
+    'minnesota timberwolves': 'min', timberwolves: 'min', wolves: 'min', min: 'min',
+    'new orleans pelicans': 'no', pelicans: 'no', nop: 'no', no: 'no',
+    'new york knicks': 'ny', 'ny knicks': 'ny', knicks: 'ny', nyk: 'ny', ny: 'ny',
+    'oklahoma city thunder': 'okc', thunder: 'okc', okc: 'okc',
+    'orlando magic': 'orl', magic: 'orl', orl: 'orl',
+    'philadelphia 76ers': 'phi', '76ers': 'phi', sixers: 'phi', phi: 'phi',
+    'phoenix suns': 'phx', suns: 'phx', phx: 'phx', pho: 'phx',
+    'portland trail blazers': 'por', 'trail blazers': 'por', blazers: 'por', por: 'por',
+    'sacramento kings': 'sac', kings: 'sac', sac: 'sac',
+    'san antonio spurs': 'sa', spurs: 'sa', sas: 'sa', sa: 'sa',
+    'toronto raptors': 'tor', raptors: 'tor', tor: 'tor',
+    'utah jazz': 'utah', jazz: 'utah', uta: 'utah', utah: 'utah',
+    'washington wizards': 'wsh', wizards: 'wsh', was: 'wsh', wsh: 'wsh',
+  },
+  NFL: {
+    'arizona cardinals': 'ari', cardinals: 'ari', ari: 'ari', az: 'ari',
+    'atlanta falcons': 'atl', falcons: 'atl', atl: 'atl',
+    'baltimore ravens': 'bal', ravens: 'bal', bal: 'bal',
+    'buffalo bills': 'buf', bills: 'buf', buf: 'buf',
+    'carolina panthers': 'car', panthers: 'car', car: 'car',
+    'chicago bears': 'chi', bears: 'chi', chi: 'chi',
+    'cincinnati bengals': 'cin', bengals: 'cin', cin: 'cin',
+    'cleveland browns': 'cle', browns: 'cle', cle: 'cle',
+    'dallas cowboys': 'dal', cowboys: 'dal', dal: 'dal',
+    'denver broncos': 'den', broncos: 'den', den: 'den',
+    'detroit lions': 'det', lions: 'det', det: 'det',
+    'green bay packers': 'gb', packers: 'gb', gb: 'gb', gbp: 'gb',
+    'houston texans': 'hou', texans: 'hou', hou: 'hou',
+    'indianapolis colts': 'ind', colts: 'ind', ind: 'ind',
+    'jacksonville jaguars': 'jax', jaguars: 'jax', jax: 'jax', jac: 'jax',
+    'kansas city chiefs': 'kc', chiefs: 'kc', kc: 'kc', kcc: 'kc',
+    'las vegas raiders': 'lv', 'oakland raiders': 'lv', raiders: 'lv', lv: 'lv', lvr: 'lv', oak: 'lv',
+    'los angeles chargers': 'lac', 'la chargers': 'lac', chargers: 'lac', lac: 'lac',
+    'los angeles rams': 'lar', 'la rams': 'lar', rams: 'lar', lar: 'lar', la: 'lar',
+    'miami dolphins': 'mia', dolphins: 'mia', mia: 'mia',
+    'minnesota vikings': 'min', vikings: 'min', min: 'min',
+    'new england patriots': 'ne', patriots: 'ne', ne: 'ne', nep: 'ne',
+    'new orleans saints': 'no', saints: 'no', no: 'no', nos: 'no',
+    'new york giants': 'nyg', 'ny giants': 'nyg', giants: 'nyg', nyg: 'nyg',
+    'new york jets': 'nyj', 'ny jets': 'nyj', jets: 'nyj', nyj: 'nyj',
+    'philadelphia eagles': 'phi', eagles: 'phi', phi: 'phi',
+    'pittsburgh steelers': 'pit', steelers: 'pit', pit: 'pit',
+    'san francisco 49ers': 'sf', '49ers': 'sf', niners: 'sf', sf: 'sf', sfo: 'sf',
+    'seattle seahawks': 'sea', seahawks: 'sea', sea: 'sea',
+    'tampa bay buccaneers': 'tb', buccaneers: 'tb', bucs: 'tb', tb: 'tb', tbb: 'tb',
+    'tennessee titans': 'ten', titans: 'ten', ten: 'ten',
+    'washington commanders': 'wsh', commanders: 'wsh', was: 'wsh', wsh: 'wsh',
+  },
+  NHL: {
+    'anaheim ducks': 'ana', ducks: 'ana', ana: 'ana',
+    'boston bruins': 'bos', bruins: 'bos', bos: 'bos',
+    'buffalo sabres': 'buf', sabres: 'buf', buf: 'buf',
+    'calgary flames': 'cgy', flames: 'cgy', cgy: 'cgy',
+    'carolina hurricanes': 'car', hurricanes: 'car', canes: 'car', car: 'car',
+    'chicago blackhawks': 'chi', blackhawks: 'chi', chi: 'chi',
+    'colorado avalanche': 'col', avalanche: 'col', avs: 'col', col: 'col',
+    'columbus blue jackets': 'cbj', 'blue jackets': 'cbj', cbj: 'cbj',
+    'dallas stars': 'dal', stars: 'dal', dal: 'dal',
+    'detroit red wings': 'det', 'red wings': 'det', det: 'det',
+    'edmonton oilers': 'edm', oilers: 'edm', edm: 'edm',
+    'florida panthers': 'fla', panthers: 'fla', fla: 'fla',
+    'los angeles kings': 'la', 'la kings': 'la', kings: 'la', lak: 'la', la: 'la',
+    'minnesota wild': 'min', wild: 'min', min: 'min',
+    'montreal canadiens': 'mtl', canadiens: 'mtl', habs: 'mtl', mtl: 'mtl',
+    'nashville predators': 'nsh', predators: 'nsh', preds: 'nsh', nsh: 'nsh',
+    'new jersey devils': 'nj', devils: 'nj', njd: 'nj', nj: 'nj',
+    'new york islanders': 'nyi', 'ny islanders': 'nyi', islanders: 'nyi', nyi: 'nyi',
+    'new york rangers': 'nyr', 'ny rangers': 'nyr', rangers: 'nyr', nyr: 'nyr',
+    'ottawa senators': 'ott', senators: 'ott', sens: 'ott', ott: 'ott',
+    'philadelphia flyers': 'phi', flyers: 'phi', phi: 'phi',
+    'pittsburgh penguins': 'pit', penguins: 'pit', pens: 'pit', pit: 'pit',
+    'san jose sharks': 'sj', sharks: 'sj', sjs: 'sj', sj: 'sj',
+    'seattle kraken': 'sea', kraken: 'sea', sea: 'sea',
+    'st louis blues': 'stl', 'saint louis blues': 'stl', blues: 'stl', stl: 'stl',
+    'tampa bay lightning': 'tb', lightning: 'tb', bolts: 'tb', tbl: 'tb', tb: 'tb',
+    'toronto maple leafs': 'tor', 'maple leafs': 'tor', leafs: 'tor', tor: 'tor',
+    'utah hockey club': 'utah', 'utah mammoth': 'utah', 'utah hc': 'utah', utah: 'utah', uta: 'utah',
+    'vancouver canucks': 'van', canucks: 'van', van: 'van',
+    'vegas golden knights': 'vgk', 'golden knights': 'vgk', vgk: 'vgk',
+    'washington capitals': 'wsh', capitals: 'wsh', caps: 'wsh', wsh: 'wsh', was: 'wsh',
+    'winnipeg jets': 'wpg', jets: 'wpg', wpg: 'wpg',
+  },
+  MLB: {
+    'arizona diamondbacks': 'ari', diamondbacks: 'ari', 'd backs': 'ari', ari: 'ari', az: 'ari',
+    'atlanta braves': 'atl', braves: 'atl', atl: 'atl',
+    'baltimore orioles': 'bal', orioles: 'bal', bal: 'bal',
+    'boston red sox': 'bos', 'red sox': 'bos', bos: 'bos',
+    'chicago cubs': 'chc', cubs: 'chc', chc: 'chc',
+    'chicago white sox': 'chw', 'white sox': 'chw', cws: 'chw', chw: 'chw',
+    'cincinnati reds': 'cin', reds: 'cin', cin: 'cin',
+    'cleveland guardians': 'cle', guardians: 'cle', cle: 'cle',
+    'colorado rockies': 'col', rockies: 'col', col: 'col',
+    'detroit tigers': 'det', tigers: 'det', det: 'det',
+    'houston astros': 'hou', astros: 'hou', hou: 'hou',
+    'kansas city royals': 'kc', royals: 'kc', kc: 'kc', kcr: 'kc',
+    'los angeles angels': 'laa', 'la angels': 'laa', angels: 'laa', laa: 'laa',
+    'los angeles dodgers': 'lad', 'la dodgers': 'lad', dodgers: 'lad', lad: 'lad',
+    'miami marlins': 'mia', marlins: 'mia', mia: 'mia',
+    'milwaukee brewers': 'mil', brewers: 'mil', mil: 'mil',
+    'minnesota twins': 'min', twins: 'min', min: 'min',
+    'new york mets': 'nym', 'ny mets': 'nym', mets: 'nym', nym: 'nym',
+    'new york yankees': 'nyy', 'ny yankees': 'nyy', yankees: 'nyy', nyy: 'nyy',
+    'oakland athletics': 'ath', 'sacramento athletics': 'ath', athletics: 'ath', ath: 'ath', oak: 'ath',
+    'philadelphia phillies': 'phi', phillies: 'phi', phi: 'phi',
+    'pittsburgh pirates': 'pit', pirates: 'pit', pit: 'pit',
+    'san diego padres': 'sd', padres: 'sd', sd: 'sd', sdp: 'sd',
+    'san francisco giants': 'sf', 'sf giants': 'sf', giants: 'sf', sf: 'sf', sfg: 'sf',
+    'seattle mariners': 'sea', mariners: 'sea', sea: 'sea',
+    'st louis cardinals': 'stl', 'saint louis cardinals': 'stl', cardinals: 'stl', stl: 'stl',
+    'tampa bay rays': 'tb', rays: 'tb', tb: 'tb', tbr: 'tb',
+    'texas rangers': 'tex', rangers: 'tex', tex: 'tex',
+    'toronto blue jays': 'tor', 'blue jays': 'tor', tor: 'tor',
+    'washington nationals': 'wsh', nationals: 'wsh', nats: 'wsh', was: 'wsh', wsh: 'wsh',
+  },
+};
+
+function isProLogoLeague(league: SportIconLeague): league is ProLogoLeague {
+  return league === 'NBA' || league === 'NFL' || league === 'NHL' || league === 'MLB';
+}
+
+export function resolveEspnLogoUrl(
+  league: SportIconLeague,
+  teamName: string,
+  abbr?: string
+): string | null {
+  if (!isProLogoLeague(league)) return null;
+  const leagueMap = TEAM_ABBR_MAP[league];
+
+  const normName = normalizeLookupKey(teamName || '');
+  const normAbbr = normalizeLookupKey(abbr || '');
+
+  let slug = (normName && leagueMap[normName]) || (normAbbr && leagueMap[normAbbr]);
+
+  // Fallback substring lookup for full names or partial labels
+  if (!slug && normName) {
+    const padded = ` ${normName} `;
+    for (const [key, mappedSlug] of Object.entries(leagueMap)) {
+      if (key.length >= 4 && padded.includes(` ${key} `)) {
+        slug = mappedSlug;
+        break;
+      }
+    }
   }
 
-  const r = Number.parseInt(full.slice(0, 2), 16) / 255;
-  const g = Number.parseInt(full.slice(2, 4), 16) / 255;
-  const b = Number.parseInt(full.slice(4, 6), 16) / 255;
+  if (!slug) return null;
+  return `https://a.espncdn.com/i/teamlogos/${league.toLowerCase()}/500/${slug}.png`;
+}
 
-  const toLinear = (v: number) =>
-    v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+function getMonogramText(teamName: string, abbr?: string, league?: SportIconLeague): string {
+  const derived = (abbr && abbr.trim()) || deriveTeamAbbr(teamName, null, league as League);
+  return derived.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 3) || 'TM';
 }
 
 export const TeamSportIcon: React.FC<TeamSportIconProps> = ({
   league,
   teamName,
+  abbr,
   primaryColor,
-  secondaryColor,
   size = 22,
   className = '',
 }) => {
-  const rawId = useId();
-  const clipId = `sport-clip-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const logoUrl = resolveEspnLogoUrl(league, teamName, abbr);
+  const [imgFailed, setImgFailed] = useState(false);
 
-  const primaryLum = hexToRelativeLuminance(primaryColor);
-  const secondaryLum = hexToRelativeLuminance(secondaryColor);
-  const isVeryDarkPrimary = primaryLum < 0.085;
+  useEffect(() => {
+    setImgFailed(false);
+  }, [logoUrl]);
 
-  const seamColor =
-    Math.abs(primaryLum - secondaryLum) < 0.06
-      ? primaryLum < 0.35
-        ? '#FFFFFF'
-        : '#0A1120'
-      : secondaryColor;
+  if (logoUrl && !imgFailed) {
+    return (
+      <span
+        style={{ width: size, height: size }}
+        className={`inline-flex items-center justify-center shrink-0 select-none ${className}`.trim()}
+      >
+        <img
+          src={logoUrl}
+          alt={teamName}
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-contain"
+        />
+      </span>
+    );
+  }
 
-  const seamLum = hexToRelativeLuminance(seamColor);
-
-  const outerRingStroke = isVeryDarkPrimary
-    ? seamLum > 0.22
-      ? seamColor
-      : 'rgba(255, 255, 255, 0.28)'
-    : 'rgba(255, 255, 255, 0.22)';
-
-  const outerRingWidth = isVeryDarkPrimary ? 1.25 : 0.9;
+  const monogram = getMonogramText(teamName, abbr, league);
+  const [resolvedPrimary] = primaryColor
+    ? [primaryColor]
+    : getTeamColors(league as League, teamName, abbr);
+  const fontSize = size <= 18 ? 8 : size <= 22 ? 9 : 10;
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
+    <span
       role="img"
       aria-label={`${teamName} (${league})`}
-      className={`shrink-0 ${className}`.trim()}
+      title={teamName}
+      style={{
+        width: size,
+        height: size,
+        fontSize,
+        borderTopColor: resolvedPrimary,
+      }}
+      className={`inline-flex items-center justify-center shrink-0 rounded-[4px] bg-[#1C1E24] border border-[#272932] border-t-2 font-bold tracking-tight text-[#F5F6F8] leading-none select-none ${className}`.trim()}
     >
-      <title>{teamName}</title>
-
-      {(league === 'NBA' || league === 'NCAAB') && (
-        <>
-          <defs>
-            <clipPath id={clipId}>
-              <circle cx="12" cy="12" r="9.5" />
-            </clipPath>
-          </defs>
-          <circle cx="12" cy="12" r="9.5" fill={primaryColor} />
-          <g clipPath={`url(#${clipId})`} stroke={seamColor} strokeWidth="1.45" strokeLinecap="round">
-            <line x1="12" y1="2.3" x2="12" y2="21.7" />
-            <line x1="2.3" y1="12" x2="21.7" y2="12" />
-            <path d="M6.2 4.1 C9.7 8.1 9.7 15.9 6.2 19.9" />
-            <path d="M17.8 4.1 C14.3 8.1 14.3 15.9 17.8 19.9" />
-          </g>
-          <circle
-            cx="12"
-            cy="12"
-            r="9.5"
-            stroke={outerRingStroke}
-            strokeWidth={outerRingWidth}
-          />
-        </>
-      )}
-
-      {league === 'MLB' && (
-        <>
-          <defs>
-            <clipPath id={clipId}>
-              <circle cx="12" cy="12" r="9.5" />
-            </clipPath>
-          </defs>
-          <circle cx="12" cy="12" r="9.5" fill={primaryColor} />
-          <g clipPath={`url(#${clipId})`} stroke={seamColor} strokeLinecap="round">
-            <path d="M6.7 4.0 C10.3 8.5 10.3 15.5 6.7 20.0" strokeWidth="1.35" />
-            <path d="M17.3 4.0 C13.7 8.5 13.7 15.5 17.3 20.0" strokeWidth="1.35" />
-            {/* Baseball Stitches */}
-            <path
-              d="M7.2 6.8 L9.1 7.4 M7.8 9.4 L9.8 9.7 M8.0 12.0 L10.0 12.0 M7.8 14.6 L9.8 14.3 M7.2 17.2 L9.1 16.6"
-              strokeWidth="1.1"
-            />
-            <path
-              d="M16.8 6.8 L14.9 7.4 M16.2 9.4 L14.2 9.7 M16.0 12.0 L14.0 12.0 M16.2 14.6 L14.2 14.3 M16.8 17.2 L14.9 16.6"
-              strokeWidth="1.1"
-            />
-          </g>
-          <circle
-            cx="12"
-            cy="12"
-            r="9.5"
-            stroke={outerRingStroke}
-            strokeWidth={outerRingWidth}
-          />
-        </>
-      )}
-
-      {(league === 'NFL' || league === 'NCAAF') && (
-        <g transform="rotate(-35 12 12)">
-          <defs>
-            <clipPath id={clipId}>
-              <path d="M2.2 12 C5.8 6.2 18.2 6.2 21.8 12 C18.2 17.8 5.8 17.8 2.2 12 Z" />
-            </clipPath>
-          </defs>
-          <path
-            d="M2.2 12 C5.8 6.2 18.2 6.2 21.8 12 C18.2 17.8 5.8 17.8 2.2 12 Z"
-            fill={primaryColor}
-          />
-          <g clipPath={`url(#${clipId})`} stroke={seamColor} strokeLinecap="round">
-            <line x1="5.8" y1="6.5" x2="5.8" y2="17.5" strokeWidth="1.55" />
-            <line x1="18.2" y1="6.5" x2="18.2" y2="17.5" strokeWidth="1.55" />
-            <line x1="8.3" y1="12" x2="15.7" y2="12" strokeWidth="1.35" />
-            <line x1="9.6" y1="10.3" x2="9.6" y2="13.7" strokeWidth="1.2" />
-            <line x1="11.2" y1="10.3" x2="11.2" y2="13.7" strokeWidth="1.2" />
-            <line x1="12.8" y1="10.3" x2="12.8" y2="13.7" strokeWidth="1.2" />
-            <line x1="14.4" y1="10.3" x2="14.4" y2="13.7" strokeWidth="1.2" />
-          </g>
-          <path
-            d="M2.2 12 C5.8 6.2 18.2 6.2 21.8 12 C18.2 17.8 5.8 17.8 2.2 12 Z"
-            stroke={outerRingStroke}
-            strokeWidth={outerRingWidth}
-            strokeLinejoin="round"
-          />
-        </g>
-      )}
-
-      {league === 'NHL' && (
-        <g transform="rotate(-10 12 12)">
-          {/* 3D Puck Cylinder Body */}
-          <path
-            d="M3.5 9.2 V15.3 C3.5 17.8 7.3 19.5 12 19.5 C16.7 19.5 20.5 17.8 20.5 15.3 V9.2 Z"
-            fill={primaryColor}
-          />
-          {/* Side Specular Highlight */}
-          <path
-            d="M5.4 12.1 C6.6 12.6 8.0 12.9 9.3 13.0 V18.7 C8.0 18.5 6.6 18.0 5.4 17.4 Z"
-            fill={seamColor}
-            opacity="0.34"
-          />
-          <path
-            d="M3.5 9.2 V15.3 C3.5 17.8 7.3 19.5 12 19.5 C16.7 19.5 20.5 17.8 20.5 15.3 V9.2"
-            stroke={outerRingStroke}
-            strokeWidth={outerRingWidth}
-            strokeLinejoin="round"
-          />
-          {/* Top Bevel Face */}
-          <ellipse
-            cx="12"
-            cy="9.2"
-            rx="8.5"
-            ry="3.7"
-            fill={primaryColor}
-            stroke={seamColor}
-            strokeWidth="1.35"
-          />
-          {/* Inner Top Rim Highlight */}
-          <path
-            d="M6.8 8.3 C8.4 7.3 11.4 7.0 14.4 7.4"
-            stroke={seamColor}
-            strokeWidth="1.0"
-            strokeLinecap="round"
-            opacity="0.72"
-          />
-        </g>
-      )}
-
-      {league === 'UFC' && (
-        <>
-          <defs>
-            <clipPath id={clipId}>
-              <polygon points="8.3,3 15.7,3 21,8.3 21,15.7 15.7,21 8.3,21 3,15.7 3,8.3" />
-            </clipPath>
-          </defs>
-          <polygon
-            points="8.3,3 15.7,3 21,8.3 21,15.7 15.7,21 8.3,21 3,15.7 3,8.3"
-            fill={primaryColor}
-          />
-          <g clipPath={`url(#${clipId})`} stroke={seamColor} strokeLinecap="round">
-            {/* Inner Octagon Mat Ring */}
-            <polygon
-              points="9.7,6.5 14.3,6.5 17.5,9.7 17.5,14.3 14.3,17.5 9.7,17.5 6.5,14.3 6.5,9.7"
-              strokeWidth="1.35"
-              fill="none"
-            />
-            {/* Corner Cage Post Accents */}
-            <line x1="8.3" y1="3" x2="9.7" y2="6.5" strokeWidth="1.1" opacity="0.85" />
-            <line x1="15.7" y1="3" x2="14.3" y2="6.5" strokeWidth="1.1" opacity="0.85" />
-            <line x1="21" y1="8.3" x2="17.5" y2="9.7" strokeWidth="1.1" opacity="0.85" />
-            <line x1="21" y1="15.7" x2="17.5" y2="14.3" strokeWidth="1.1" opacity="0.85" />
-            <line x1="15.7" y1="21" x2="14.3" y2="17.5" strokeWidth="1.1" opacity="0.85" />
-            <line x1="8.3" y1="21" x2="9.7" y2="17.5" strokeWidth="1.1" opacity="0.85" />
-            <line x1="3" y1="15.7" x2="6.5" y2="14.3" strokeWidth="1.1" opacity="0.85" />
-            <line x1="3" y1="8.3" x2="6.5" y2="9.7" strokeWidth="1.1" opacity="0.85" />
-            {/* Center Octagon Mark */}
-            <circle cx="12" cy="12" r="2.1" strokeWidth="1.3" />
-          </g>
-          <polygon
-            points="8.3,3 15.7,3 21,8.3 21,15.7 15.7,21 8.3,21 3,15.7 3,8.3"
-            stroke={outerRingStroke}
-            strokeWidth={outerRingWidth}
-            strokeLinejoin="round"
-          />
-        </>
-      )}
-    </svg>
+      {monogram}
+    </span>
   );
 };
 
@@ -267,12 +284,13 @@ export const PickSportIcons: React.FC<{
   if (pick.market === 'TOTAL') {
     const [awayPrimary, awaySecondary] = getTeamColors(pick.league, awayName, awayAbbr);
     const [homePrimary, homeSecondary] = getTeamColors(pick.league, homeName, homeAbbr);
-    const pairSize = Math.max(15, size - 2);
+    const pairSize = Math.max(16, size - 2);
     return (
-      <span className="inline-flex items-center -space-x-1.5 shrink-0">
+      <span className="inline-flex items-center gap-0.5 shrink-0">
         <TeamSportIcon
           league={pick.league}
           teamName={awayName}
+          abbr={awayAbbr}
           primaryColor={awayPrimary}
           secondaryColor={awaySecondary}
           size={pairSize}
@@ -280,6 +298,7 @@ export const PickSportIcons: React.FC<{
         <TeamSportIcon
           league={pick.league}
           teamName={homeName}
+          abbr={homeAbbr}
           primaryColor={homePrimary}
           secondaryColor={homeSecondary}
           size={pairSize}
@@ -303,6 +322,7 @@ export const PickSportIcons: React.FC<{
     <TeamSportIcon
       league={pick.league}
       teamName={pickedTeamName}
+      abbr={pickedTeamAbbr}
       primaryColor={primary}
       secondaryColor={secondary}
       size={size}

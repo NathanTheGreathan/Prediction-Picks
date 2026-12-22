@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, LogIn, UserPlus, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { BrandCrownLogo } from './BrandCrownLogo';
 
@@ -116,7 +116,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#04070E]/80 backdrop-blur-[3px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -124,14 +124,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[400px] rounded-2xl bg-[#111B2E] border border-[#2A3E63] shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden"
+        className="w-full max-w-[390px] rounded-lg bg-[#141519] border border-[#272932] overflow-hidden"
       >
-        <div className="px-4 py-3.5 bg-[#0C1526] border-b border-[#1C2A44] flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <BrandCrownLogo className="w-6 h-5 shrink-0" />
+        <div className="px-4 h-12 border-b border-[#272932] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <BrandCrownLogo className="w-5 h-4 shrink-0" />
             <h2
               id="auth-modal-title"
-              className="text-[16px] font-bold tracking-[-0.015em] text-[#F4F7FB]"
+              className="text-[15px] font-bold text-[#F5F6F8]"
             >
               {isUsernameSetup
                 ? 'Choose username'
@@ -145,65 +145,63 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close authentication dialog"
-              className="h-9 w-9 rounded-xl text-[#A7B6CC] hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-[color,background-color] duration-150 ease-snappy"
+              className="h-8 w-8 rounded-md text-[#9A9EA8] hover:text-[#F5F6F8] hover:bg-[#1C1E24] flex items-center justify-center transition-[color,background-color] duration-150"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="p-4 space-y-4">
-          {!isUsernameSetup && (
-            <div
-              role="tablist"
-              aria-label="Authentication mode"
-              className="grid grid-cols-2 gap-1 p-1 bg-[#09101E] border border-[#1C2A44] rounded-xl"
+        {!isUsernameSetup && (
+          <div
+            role="tablist"
+            aria-label="Authentication mode"
+            className="grid grid-cols-2 border-b border-[#272932] bg-[#101114]"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'SIGN_IN'}
+              onClick={() => {
+                setError(null);
+                setNotice(null);
+                onModeChange('SIGN_IN');
+              }}
+              className={`h-10 text-[13px] font-semibold border-b-2 transition-[color,border-color] duration-150 ${
+                mode === 'SIGN_IN'
+                  ? 'border-[#D4AF37] text-[#F5F6F8]'
+                  : 'border-transparent text-[#9A9EA8] hover:text-[#F5F6F8]'
+              }`}
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'SIGN_IN'}
-                onClick={() => {
-                  setError(null);
-                  setNotice(null);
-                  onModeChange('SIGN_IN');
-                }}
-                className={`min-h-[36px] text-[13px] font-semibold rounded-lg transition-[background-color,color] duration-150 ease-snappy flex items-center justify-center gap-1.5 ${
-                  mode === 'SIGN_IN'
-                    ? 'bg-[#DFB94E] text-[#070B14] font-bold'
-                    : 'text-[#A7B6CC] hover:text-[#F4F7FB]'
-                }`}
-              >
-                <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Sign in</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'SIGN_UP'}
-                onClick={() => {
-                  setError(null);
-                  setNotice(null);
-                  onModeChange('SIGN_UP');
-                }}
-                className={`min-h-[36px] text-[13px] font-semibold rounded-lg transition-[background-color,color] duration-150 ease-snappy flex items-center justify-center gap-1.5 ${
-                  mode === 'SIGN_UP'
-                    ? 'bg-[#DFB94E] text-[#070B14] font-bold'
-                    : 'text-[#A7B6CC] hover:text-[#F4F7FB]'
-                }`}
-              >
-                <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Sign up</span>
-              </button>
-            </div>
-          )}
+              Sign in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'SIGN_UP'}
+              onClick={() => {
+                setError(null);
+                setNotice(null);
+                onModeChange('SIGN_UP');
+              }}
+              className={`h-10 text-[13px] font-semibold border-b-2 transition-[color,border-color] duration-150 ${
+                mode === 'SIGN_UP'
+                  ? 'border-[#D4AF37] text-[#F5F6F8]'
+                  : 'border-transparent text-[#9A9EA8] hover:text-[#F5F6F8]'
+              }`}
+            >
+              Sign up
+            </button>
+          </div>
+        )}
 
+        <div className="p-4 space-y-3.5">
           {error && (
             <div
               role="alert"
-              className="px-3 py-2.5 rounded-xl bg-[#F87171]/12 border border-[#F87171]/40 text-rose-100 text-[13px] flex items-start gap-2"
+              className="px-3 py-2 rounded-md bg-[#0B0C0E] border border-[#272932] border-l-2 border-l-[#EF4444] text-[#F5F6F8] text-[12px] flex items-start gap-2"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#F87171]" aria-hidden="true" />
+              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#EF4444]" aria-hidden="true" />
               <span className="leading-snug">{error}</span>
             </div>
           )}
@@ -211,20 +209,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {notice && (
             <div
               role="status"
-              className="px-3 py-2.5 rounded-xl bg-[#22C55E]/12 border border-[#22C55E]/40 text-emerald-100 text-[13px] flex items-start gap-2"
+              className="px-3 py-2 rounded-md bg-[#0B0C0E] border border-[#272932] border-l-2 border-l-[#22C55E] text-[#F5F6F8] text-[12px] flex items-start gap-2"
             >
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#22C55E]" aria-hidden="true" />
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#22C55E]" aria-hidden="true" />
               <span className="leading-snug">{notice}</span>
             </div>
           )}
 
           {isUsernameSetup ? (
-            <form onSubmit={handleUsernameSubmit} className="space-y-3.5">
-              <p className="text-[13px] text-[#A7B6CC] leading-relaxed">
+            <form onSubmit={handleUsernameSubmit} className="space-y-3">
+              <p className="text-[12px] text-[#9A9EA8] leading-relaxed">
                 Pick the public display name shown on the live leaderboard and tip-off reveals.
               </p>
               <div className="space-y-1.5">
-                <label htmlFor="profile-username" className="block text-[13px] font-semibold text-[#D8E2F0]">
+                <label htmlFor="profile-username" className="block text-[12px] font-semibold text-[#D2D5DD]">
                   Leaderboard username
                 </label>
                 <input
@@ -237,23 +235,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="e.g. SharpDeck"
-                  className="w-full h-11 px-3.5 rounded-xl bg-[#09101E] border border-[#1C2A44] text-[14px] text-[#F4F7FB] placeholder:text-[#6B7E9E] focus:outline-none focus:border-[#DFB94E] transition-[border-color] duration-150 ease-snappy"
+                  className="w-full h-10 px-3 rounded-md bg-[#0B0C0E] border border-[#272932] text-[13px] text-[#F5F6F8] placeholder:text-[#6E727D] focus:outline-none focus:border-[#D4AF37] transition-[border-color] duration-150"
                 />
-                <p className="text-[12px] text-[#8093B0]">2 to 24 characters · Unique across all players</p>
+                <p className="text-[11px] text-[#9A9EA8]">2–24 characters · Unique across all players</p>
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 rounded-xl bg-[#DFB94E] hover:bg-[#EACA6B] disabled:opacity-60 text-[#070B14] font-bold text-[14px] transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.99] flex items-center justify-center gap-2"
+                className="w-full h-10 rounded-md bg-[#D4AF37] hover:bg-[#E5C158] disabled:opacity-60 text-[#0B0C0E] font-bold text-[13px] transition-[background-color] duration-150 flex items-center justify-center gap-2"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 <span>Save username</span>
               </button>
             </form>
           ) : (
-            <form onSubmit={handleAuthSubmit} className="space-y-3.5">
+            <form onSubmit={handleAuthSubmit} className="space-y-3">
               <div className="space-y-1.5">
-                <label htmlFor="auth-email" className="block text-[13px] font-semibold text-[#D8E2F0]">
+                <label htmlFor="auth-email" className="block text-[12px] font-semibold text-[#D2D5DD]">
                   Email
                 </label>
                 <input
@@ -264,12 +262,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full h-11 px-3.5 rounded-xl bg-[#09101E] border border-[#1C2A44] text-[14px] text-[#F4F7FB] placeholder:text-[#6B7E9E] focus:outline-none focus:border-[#DFB94E] transition-[border-color] duration-150 ease-snappy"
+                  className="w-full h-10 px-3 rounded-md bg-[#0B0C0E] border border-[#272932] text-[13px] text-[#F5F6F8] placeholder:text-[#6E727D] focus:outline-none focus:border-[#D4AF37] transition-[border-color] duration-150"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="auth-password" className="block text-[13px] font-semibold text-[#D8E2F0]">
+                <label htmlFor="auth-password" className="block text-[12px] font-semibold text-[#D2D5DD]">
                   Password
                 </label>
                 <input
@@ -281,20 +279,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full h-11 px-3.5 rounded-xl bg-[#09101E] border border-[#1C2A44] text-[14px] text-[#F4F7FB] placeholder:text-[#6B7E9E] focus:outline-none focus:border-[#DFB94E] transition-[border-color] duration-150 ease-snappy"
+                  className="w-full h-10 px-3 rounded-md bg-[#0B0C0E] border border-[#272932] text-[13px] text-[#F5F6F8] placeholder:text-[#6E727D] focus:outline-none focus:border-[#D4AF37] transition-[border-color] duration-150"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 rounded-xl bg-[#DFB94E] hover:bg-[#EACA6B] disabled:opacity-60 text-[#070B14] font-bold text-[14px] transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.99] flex items-center justify-center gap-2"
+                className="w-full h-10 rounded-md bg-[#D4AF37] hover:bg-[#E5C158] disabled:opacity-60 text-[#0B0C0E] font-bold text-[13px] transition-[background-color] duration-150 flex items-center justify-center gap-2"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 <span>{mode === 'SIGN_IN' ? 'Sign in' : 'Create account'}</span>
               </button>
 
-              <p className="text-[12px] text-center text-[#A7B6CC] leading-snug text-balance">
+              <p className="text-[11px] text-center text-[#9A9EA8] leading-snug text-balance">
                 Free-to-play · 20,000 starting chips · Market-fair odds
               </p>
             </form>

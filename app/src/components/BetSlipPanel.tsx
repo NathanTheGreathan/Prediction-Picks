@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Minus, Plus, X } from 'lucide-react';
+import { AlertCircle, Check, Minus, Plus, X } from 'lucide-react';
 import {
   calculateToWin,
   clampStake,
@@ -37,6 +37,7 @@ interface WagerCardProps {
   item: BetSlipItem;
   availableChips: number;
   showRemove: boolean;
+  submitting?: boolean;
   onUpdateStake: (key: string, stake: number) => void;
   onRemoveItem: (key: string) => void;
 }
@@ -45,6 +46,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
   item,
   availableChips,
   showRemove,
+  submitting = false,
   onUpdateStake,
   onRemoveItem,
 }) => {
@@ -85,20 +87,22 @@ const WagerCard: React.FC<WagerCardProps> = ({
         item.homeTeamAbbr
       );
       return (
-        <span className="inline-flex items-center -space-x-1.5 shrink-0">
+        <span className="inline-flex items-center gap-0.5 shrink-0">
           <TeamSportIcon
             league={item.league}
             teamName={item.awayTeamName}
+            abbr={item.awayTeamAbbr}
             primaryColor={awayPrimary}
             secondaryColor={awaySecondary}
-            size={20}
+            size={18}
           />
           <TeamSportIcon
             league={item.league}
             teamName={item.homeTeamName}
+            abbr={item.homeTeamAbbr}
             primaryColor={homePrimary}
             secondaryColor={homeSecondary}
-            size={20}
+            size={18}
           />
         </span>
       );
@@ -111,46 +115,49 @@ const WagerCard: React.FC<WagerCardProps> = ({
       <TeamSportIcon
         league={item.league}
         teamName={pickedName}
+        abbr={pickedAbbr}
         primaryColor={primary}
         secondaryColor={secondary}
-        size={22}
+        size={20}
       />
     );
   };
 
   return (
-    <div className="bg-[#09101E] border border-[#1C2A44] rounded-2xl p-4 space-y-3.5">
-      {/* Bet Card Header */}
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex items-center justify-between gap-2.5">
+    <div className="relative p-3.5 space-y-3 bg-[#141519] overflow-hidden">
+      {(submitting || item.oddsUpdated) && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <span className="block w-full h-full sync-shimmer-bar" />
+        </span>
+      )}
+      {/* Bet Header */}
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               {renderCardSportIcon()}
-              <h3 className="text-[15px] font-bold text-[#F4F7FB] leading-snug truncate">
+              <h3 className="text-[14px] font-bold text-[#F5F6F8] leading-snug truncate">
                 {item.selectionTitle}
               </h3>
             </div>
-            <span
-              className={`shrink-0 min-w-[66px] px-2.5 py-1.5 rounded-lg border font-mono text-[14px] font-bold leading-none tabular-nums inline-flex items-center justify-center text-center ${
-                item.odds > 0
-                  ? 'bg-[#DFB94E]/12 border-[#DFB94E]/45 text-[#DFB94E]'
-                  : 'bg-[#111B2E] border-[#2A3E63] text-[#38BDF8]'
-              }`}
-            >
+            <span className="shrink-0 px-2 py-1 rounded-md bg-[#1C1E24] border border-[#272932] text-[13px] font-bold text-[#E5C158] leading-none tabular-nums">
               {formatAmericanOdds(item.odds)}
             </span>
           </div>
 
-          <div className="text-[13px] font-semibold text-[#D8E2F0] flex items-center gap-2">
+          <div className="text-[12px] text-[#D2D5DD] flex items-center gap-2">
             <span>{marketDetailText}</span>
             {item.oddsUpdated && (
-              <span className="px-1.5 py-0.5 rounded bg-[#FBBF24]/16 border border-[#FBBF24]/45 text-[#FDE68A] font-mono text-[11px] font-semibold">
+              <span className="px-1.5 py-0.5 rounded bg-[#D4AF37]/[0.14] border border-[#D4AF37] text-[#E5C158] text-[10px] font-semibold">
                 Odds updated
               </span>
             )}
           </div>
 
-          <div className="text-[12px] text-[#8093B0] truncate font-mono tabular-nums">
+          <div className="text-[11px] text-[#9A9EA8] truncate tabular-nums">
             {item.league} · {item.awayHomeLabel} · {item.startTimeLabel}
           </div>
         </div>
@@ -160,48 +167,46 @@ const WagerCard: React.FC<WagerCardProps> = ({
             type="button"
             onClick={() => onRemoveItem(item.key)}
             aria-label={`Remove ${item.selectionTitle}`}
-            className="min-w-[36px] min-h-[36px] -mr-1 -mt-1 flex items-center justify-center rounded-lg text-[#8093B0] hover:text-[#F87171] hover:bg-white/[0.05] transition-[color,background-color] duration-150 ease-snappy shrink-0"
+            className="h-7 w-7 flex items-center justify-center rounded-md text-[#9A9EA8] hover:text-[#EF4444] hover:bg-[#1C1E24] transition-[color,background-color] duration-150 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         )}
       </div>
 
-      {/* Connected Segmented Quick Stake Control (1k / 2k / 3k) */}
-      <div className="pt-2.5 border-t border-[#1C2A44]/85">
-        <div
-          role="radiogroup"
-          aria-label={`Quick stake presets for ${item.selectionTitle}`}
-          className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#070B14] border border-[#1C2A44]"
-        >
-          {QUICK_STAKES.map((preset) => {
-            const disabled = preset > availableChips;
-            const active = item.stake === preset;
-            return (
-              <button
-                key={preset}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                disabled={disabled}
-                onClick={() => onUpdateStake(item.key, preset)}
-                className={`h-9 rounded-lg font-mono text-[13px] font-bold tabular-nums transition-[background-color,color,transform] duration-150 ease-snappy active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E] ${
-                  active
-                    ? 'bg-[#DFB94E] text-[#070B14]'
-                    : disabled
-                    ? 'text-[#4B5D7A] cursor-not-allowed'
-                    : 'text-[#D8E2F0] hover:bg-[#111B2E] hover:text-white'
-                }`}
-              >
-                {formatShortChips(preset)}
-              </button>
-            );
-          })}
-        </div>
+      {/* Crisp Rectangular Quick Stake Presets (1k / 2k / 3k) */}
+      <div
+        role="radiogroup"
+        aria-label={`Quick stake presets for ${item.selectionTitle}`}
+        className="grid grid-cols-3 gap-1.5"
+      >
+        {QUICK_STAKES.map((preset) => {
+          const disabled = preset > availableChips;
+          const active = item.stake === preset;
+          return (
+            <button
+              key={preset}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={disabled}
+              onClick={() => onUpdateStake(item.key, preset)}
+              className={`h-9 rounded-md border text-[12px] font-bold tabular-nums transition-[background-color,border-color,color,transform] duration-[130ms] ease-snappy focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] ${
+                active
+                  ? 'bg-[#D4AF37]/[0.14] border-[#D4AF37] text-[#E5C158] active:scale-[0.97]'
+                  : disabled
+                  ? 'bg-[#101114] border-[#20222A] text-[#5C606B] cursor-not-allowed'
+                  : 'bg-[#1C1E24] border-[#272932] text-[#F5F6F8] hover:border-[#3A3D4A] active:scale-[0.97]'
+              }`}
+            >
+              {formatShortChips(preset)}
+            </button>
+          );
+        })}
       </div>
 
-      {/* 44px Stepper & Clamped Chip Input */}
-      <div className="flex items-center gap-2">
+      {/* Stepper & Numeric Input */}
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() =>
@@ -209,13 +214,13 @@ const WagerCard: React.FC<WagerCardProps> = ({
           }
           disabled={!canDecrement}
           aria-label="Decrease wager by 500 chips"
-          className="min-h-[44px] px-3 rounded-xl border border-[#2A3E63] bg-[#111B2E] hover:bg-[#172540] hover:border-[#3A5380] text-[#F4F7FB] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-1 font-mono text-[12px] font-bold tabular-nums transition-[background-color,border-color,transform] duration-150 ease-snappy active:scale-[0.98]"
+          className="h-10 px-3 rounded-md border border-[#272932] bg-[#1C1E24] hover:border-[#3A3D4A] text-[#F5F6F8] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-1 text-[12px] font-semibold tabular-nums transition-[border-color,transform] duration-[130ms] ease-snappy active:scale-[0.97]"
         >
           <Minus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>500</span>
         </button>
 
-        <div className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-[#2A3E63] bg-[#070B14] px-3 flex items-center justify-center focus-within:border-[#DFB94E] transition-[border-color] duration-150 ease-snappy">
+        <div className="flex-1 min-w-0 h-10 rounded-md border border-[#272932] bg-[#0B0C0E] px-3 flex items-center justify-center focus-within:border-[#D4AF37] transition-[border-color] duration-150">
           <input
             type="text"
             inputMode="numeric"
@@ -239,7 +244,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
                 e.currentTarget.blur();
               }
             }}
-            className="w-full bg-transparent text-center font-mono text-[16px] font-bold text-[#DFB94E] tabular-nums focus:outline-none"
+            className="w-full bg-transparent text-center font-broadcast text-[20px] font-bold text-[#E5C158] tabular-nums focus:outline-none"
           />
         </div>
 
@@ -250,7 +255,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
           }
           disabled={!canIncrement}
           aria-label="Increase wager by 500 chips"
-          className="min-h-[44px] px-3 rounded-xl border border-[#2A3E63] bg-[#111B2E] hover:bg-[#172540] hover:border-[#3A5380] text-[#F4F7FB] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-1 font-mono text-[12px] font-bold tabular-nums transition-[background-color,border-color,transform] duration-150 ease-snappy active:scale-[0.98]"
+          className="h-10 px-3 rounded-md border border-[#272932] bg-[#1C1E24] hover:border-[#3A3D4A] text-[#F5F6F8] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-1 text-[12px] font-semibold tabular-nums transition-[border-color,transform] duration-[130ms] ease-snappy active:scale-[0.97]"
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>500</span>
@@ -297,7 +302,7 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
       setIsVisible(false);
       closeTimer = window.setTimeout(() => {
         setShouldRender(false);
-      }, 230);
+      }, 210);
     }
 
     return () => {
@@ -346,9 +351,9 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end lg:items-stretch justify-center lg:justify-end transition-[opacity,background-color] duration-[220ms] ease-snappy ${
+      className={`fixed inset-0 z-50 flex items-end lg:items-stretch justify-center lg:justify-end transition-[opacity,background-color] duration-[180ms] ease-out ${
         isVisible
-          ? 'bg-[#04070E]/80 backdrop-blur-[3px] opacity-100 pointer-events-auto'
+          ? 'bg-black/80 opacity-100 pointer-events-auto'
           : 'bg-black/0 opacity-0 pointer-events-none'
       }`}
       role="dialog"
@@ -359,89 +364,83 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
       <section
         aria-label="Bet slip drawer"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-[430px] lg:max-w-[420px] bg-[#111B2E] border-t border-x lg:border-t-0 lg:border-r-0 lg:border-l border-[#2A3E63] rounded-t-3xl lg:rounded-none shadow-[0_-18px_48px_rgba(0,0,0,0.72)] flex flex-col max-h-[88vh] lg:max-h-none lg:h-full transform transition-[transform] duration-[220ms] ease-snappy ${
+        className={`w-full max-w-[430px] lg:max-w-[400px] bg-[#141519] border-t lg:border-t-0 lg:border-l border-[#272932] rounded-t-xl lg:rounded-none flex flex-col max-h-[88vh] lg:max-h-none lg:h-full transform transition-[transform] duration-[230ms] ease-spring ${
           isVisible
             ? 'translate-y-0 lg:translate-x-0'
             : 'translate-y-full lg:translate-y-0 lg:translate-x-full'
         }`}
       >
-        {/* Top Drag Handle Pill (Mobile only) */}
-        <div className="pt-3 pb-1 flex justify-center shrink-0 lg:hidden">
-          <div className="w-10 h-1 rounded-full bg-[#3A4F75]" aria-hidden="true" />
-        </div>
-
-        {/* Drawer Header */}
-        <header className="px-4 py-3 lg:py-4 border-b border-[#1C2A44] flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded-full bg-[#DFB94E] text-[#070B14] font-mono text-[12px] font-bold flex items-center justify-center tabular-nums">
+        {/* Header */}
+        <header className="px-4 h-12 border-b border-[#272932] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="min-w-[20px] h-5 px-1.5 rounded-[4px] bg-[#D4AF37] text-[#0B0C0E] text-[11px] font-bold flex items-center justify-center tabular-nums">
               {displayedItems.length}
             </span>
-            <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[#F4F7FB]">
-              Bet slip
-            </h2>
+            <h2 className="text-[15px] font-bold text-[#F5F6F8]">Bet slip</h2>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[12px] text-[#A7B6CC] tabular-nums">
+          <div className="flex items-center gap-2.5">
+            <span className="text-[12px] text-[#9A9EA8] tabular-nums">
               {formatChips(availableChips)} avail
             </span>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close bet slip"
-              className="min-w-[40px] min-h-[40px] -mr-1.5 rounded-xl flex items-center justify-center text-[#A7B6CC] hover:text-white hover:bg-white/[0.08] transition-[color,background-color] duration-150 ease-snappy"
+              className="h-8 w-8 -mr-1 rounded-md flex items-center justify-center text-[#9A9EA8] hover:text-[#F5F6F8] hover:bg-[#1C1E24] transition-[color,background-color] duration-150"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </header>
 
-        {/* Scrollable Cards */}
-        <div className="px-4 py-4 space-y-3 overflow-y-auto flex-1">
+        {/* Scrollable Wager List */}
+        <div className="divide-y divide-[#272932] overflow-y-auto flex-1">
           {displayedItems.map((item) => (
             <WagerCard
               key={item.key}
               item={item}
               availableChips={availableChips}
               showRemove={displayedItems.length > 1}
+              submitting={submitting}
               onUpdateStake={onUpdateStake}
               onRemoveItem={onRemoveItem}
             />
           ))}
 
           {clearsMinNow && !activeError && (
-            <div className="p-3 rounded-xl bg-[#22C55E]/12 border border-[#22C55E]/35 text-[13px] text-emerald-100 flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#22C55E]" aria-hidden="true" />
-              <span>Submitting clears the 12,000 minimum deployment rule.</span>
+            <div className="px-4 py-2.5 bg-[#0B0C0E] text-[12px] text-[#E5C158] flex items-center gap-2">
+              <Check className="w-3.5 h-3.5 shrink-0 text-[#D4AF37]" aria-hidden="true" />
+              <span>Submitting clears the 12,000 minimum deployment requirement.</span>
             </div>
           )}
         </div>
 
-        {/* Footer Strip */}
-        <div className="px-4 pt-3 pb-[calc(18px+env(safe-area-inset-bottom,0px))] border-t border-[#1C2A44] bg-[#0A1221] space-y-2.5 shrink-0">
+        {/* Footer Execution Bar */}
+        <div className="px-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] border-t border-[#272932] bg-[#0B0C0E] space-y-2.5 shrink-0">
           {activeError && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-[#F87171]/12 border border-[#F87171]/35 text-[13px] text-rose-100 flex items-start gap-2"
+              className="px-3 py-2 rounded-md bg-[#141519] border border-[#272932] border-l-2 border-l-[#EF4444] text-[12px] text-[#F5F6F8] flex items-start gap-2"
             >
               <AlertCircle
-                className="w-4 h-4 shrink-0 mt-0.5 text-[#F87171]"
+                className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#EF4444]"
                 aria-hidden="true"
               />
               <span className="leading-snug">{activeError}</span>
             </div>
           )}
 
-          <div className="flex items-center justify-between text-[13px] font-mono tabular-nums px-0.5">
-            <span className="font-sans text-[#A7B6CC]">Remaining chips</span>
-            <strong className="text-[#F4F7FB] font-bold">{formatChips(remainingChips)}</strong>
+          <div className="flex items-center justify-between text-[12px] tabular-nums">
+            <span className="text-[#9A9EA8]">Remaining chips</span>
+            <strong className="text-[#F5F6F8] font-semibold">{formatChips(remainingChips)}</strong>
           </div>
 
           <button
             type="button"
             onClick={onPlacePicks}
             disabled={!validation.valid || betSlip.length === 0 || submitting}
-            className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-[#DFB94E] hover:bg-[#EACA6B] disabled:bg-[#19263E] disabled:text-[#6B7E9E] disabled:cursor-not-allowed text-[#070B14] font-bold text-[14px] inline-flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EACA6B]"
+            className="w-full h-11 px-4 rounded-md bg-[#D4AF37] hover:bg-[#E5C158] disabled:bg-[#1C1E24] disabled:text-[#6E727D] disabled:cursor-not-allowed text-[#0B0C0E] font-bold text-[14px] inline-flex items-center justify-center transition-[background-color,transform] duration-[130ms] ease-snappy active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E5C158]"
           >
             <span className="tabular-nums">
               {submitting
@@ -450,7 +449,7 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
             </span>
           </button>
 
-          <p className="text-[13px] text-center font-mono tabular-nums text-[#A7B6CC]">
+          <p className="text-[12px] text-center tabular-nums text-[#9A9EA8]">
             To win:{' '}
             <strong className="text-[#22C55E]">
               +{formatChips(totalToWin)} chips

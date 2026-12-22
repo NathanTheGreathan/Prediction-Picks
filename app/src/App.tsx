@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { AlertCircle, CheckCircle2, Info, Pause, Play, Radio, Receipt, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, Pause, Play, Receipt, X } from 'lucide-react';
 import { AuthModal, AuthModalMode } from './components/AuthModal';
 import { BetSlipPanel } from './components/BetSlipPanel';
 import { FieldExposureSheet } from './components/FieldExposureSheet';
@@ -159,8 +159,11 @@ export default function App() {
   } | null>(null);
   const [navHistory, setNavHistory] = useState<NavSnapshot[]>([]);
   const [loading, setLoading] = useState(true);
+  const [syncingBoard, setSyncingBoard] = useState(false);
+  const [recoveringGameIds, setRecoveringGameIds] = useState<string[]>([]);
 
   const dismissClearTimerRef = useRef<number | null>(null);
+  const recoveryClearTimerRef = useRef<number | null>(null);
   const isFeedPausedRef = useRef(isFeedPaused);
   isFeedPausedRef.current = isFeedPaused;
 
@@ -184,7 +187,14 @@ export default function App() {
     }
   }, []);
 
-  useEffect(() => cancelPendingClear, [cancelPendingClear]);
+  useEffect(() => {
+    return () => {
+      cancelPendingClear();
+      if (recoveryClearTimerRef.current !== null) {
+        window.clearTimeout(recoveryClearTimerRef.current);
+      }
+    };
+  }, [cancelPendingClear]);
 
   // ── 1) Auth Session Listener ──
   useEffect(() => {
@@ -251,24 +261,29 @@ export default function App() {
   const fetchGamesBoard = useCallback(async (targetContest: DbContest | null) => {
     if (!isSupabaseConfigured || !targetContest) return [] as Game[];
 
-    let query = supabase
-      .from('app_games_board')
-      .select('*')
-      .eq('slate_date', targetContest.slate_date)
-      .order('starts_at', { ascending: true });
+    setSyncingBoard(true);
+    try {
+      let query = supabase
+        .from('app_games_board')
+        .select('*')
+        .eq('slate_date', targetContest.slate_date)
+        .order('starts_at', { ascending: true });
 
-    if (targetContest.allowed_leagues && targetContest.allowed_leagues.length > 0) {
-      query = query.in('league', targetContest.allowed_leagues);
-    }
+      if (targetContest.allowed_leagues && targetContest.allowed_leagues.length > 0) {
+        query = query.in('league', targetContest.allowed_leagues);
+      }
 
-    const { data, error } = await query;
-    if (error) {
-      showFeedback(`Could not load slate: ${error.message}`, 'warning');
-      return [] as Game[];
+      const { data, error } = await query;
+      if (error) {
+        showFeedback(`Could not load slate: ${error.message}`, 'warning');
+        return [] as Game[];
+      }
+      const mapped = ((data ?? []) as DbAppGamesBoardRow[]).map(mapAppGameRowToGame);
+      setGames(mapped);
+      return mapped;
+    } finally {
+      setSyncingBoard(false);
     }
-    const mapped = ((data ?? []) as DbAppGamesBoardRow[]).map(mapAppGameRowToGame);
-    setGames(mapped);
-    return mapped;
   }, [showFeedback]);
 
   const fetchFeed = useCallback(async (contestId: string) => {
@@ -1024,6 +1039,12 @@ export default function App() {
       }
 
       if (shouldRefreshBoard) {
+        const affectedIds = Array.from(
+          new Set(remainingItems.filter((i) => i.oddsUpdated).map((i) => i.gameId))
+        );
+        if (affectedIds.length > 0) {
+          setRecoveringGameIds(affectedIds);
+        }
         const freshGames = await fetchGamesBoard(contest);
         const freshMap = new Map(freshGames.map((g) => [g.id, g]));
         const syncedRemaining = remainingItems.map((item) => {
@@ -1059,6 +1080,13 @@ export default function App() {
           };
         });
         setBetSlip(syncedRemaining);
+        if (recoveryClearTimerRef.current !== null) {
+          window.clearTimeout(recoveryClearTimerRef.current);
+        }
+        recoveryClearTimerRef.current = window.setTimeout(() => {
+          recoveryClearTimerRef.current = null;
+          setRecoveringGameIds([]);
+        }, 700);
       } else {
         setBetSlip(remainingItems);
       }
@@ -1118,23 +1146,29 @@ export default function App() {
     showFeedback('Signed out.', 'info');
   }, [showFeedback]);
 
-  const mainBottomPaddingClass =
-    activeTab === 'BOARD'
-      ? betSlip.length > 0
-        ? 'pb-[calc(204px+env(safe-area-inset-bottom,0px))] lg:pb-12'
-        : 'pb-[calc(152px+env(safe-area-inset-bottom,0px))] lg:pb-12'
-      : betSlip.length > 0
-      ? 'pb-[calc(140px+env(safe-area-inset-bottom,0px))] lg:pb-12'
-      : 'pb-[calc(88px+env(safe-area-inset-bottom,0px))] lg:pb-12';
+  const liveGameCount = useMemo(
+    () => visibleGames.filter((g) => g.status === 'LIVE').length,
+    [visibleGames]
+  );
+  const lockedGames = useMemo(
+    () => visibleGames.filter((g) => g.status !== 'UPCOMING'),
+    [visibleGames]
+  );
+  const boardBadgeCount = liveGameCount > 0 ? liveGameCount : visibleGames.length;
+  const hasBottomUtilityStrip = betSlip.length > 0 || lockedGames.length > 0;
+
+  const mainBottomPaddingClass = hasBottomUtilityStrip
+    ? 'pb-[calc(112px+env(safe-area-inset-bottom,0px))] lg:pb-10'
+    : 'pb-[calc(68px+env(safe-area-inset-bottom,0px))] lg:pb-10';
 
   const desktopDeploymentPct =
     minDeployment > 0 ? Math.min(100, Math.round((userTotalWagered / minDeployment) * 100)) : 100;
   const desktopClearedMin = userTotalWagered >= minDeployment;
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-[#F4F7FB] overflow-x-clip">
-      {/* Mobile-First 430px Shell expanding to a 2-Column Trading Workspace on Desktop */}
-      <div className="max-w-[430px] lg:max-w-none mx-auto min-h-screen bg-[#0C1322] lg:bg-transparent sm:border-x sm:border-[#1C2A44] lg:border-x-0 flex flex-col relative">
+    <div className="min-h-screen bg-[#0B0C0E] text-[#F5F6F8] overflow-x-clip">
+      {/* Matte VIP Shell: Edge-to-Edge 430px Mobile, Dense 2-Column Desktop */}
+      <div className="max-w-[430px] lg:max-w-none mx-auto min-h-screen bg-[#0B0C0E] sm:border-x sm:border-[#272932] lg:border-x-0 flex flex-col relative">
         <TopNavHeader
           totalStack={userTotalStack}
           availableChips={userAvailableChips}
@@ -1145,6 +1179,8 @@ export default function App() {
           isAuthenticated={Boolean(session)}
           activeTab={activeTab}
           betSlipCount={betSlip.length}
+          boardBadgeCount={boardBadgeCount}
+          liveGameCount={liveGameCount}
           onSelectTab={(tab) => navigateWithHistory({ tab })}
           onOpenSlip={handleOpenSlipDrawer}
           canGoBack={canGoBack}
@@ -1158,9 +1194,9 @@ export default function App() {
         />
 
         {!isSupabaseConfigured && (
-          <div className="max-w-[1180px] w-full mx-auto px-3 lg:px-6 pt-3">
-            <div className="px-3.5 py-2.5 rounded-xl border border-[#FBBF24]/40 bg-[#FBBF24]/10 text-[#FDE68A] text-[13px] flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#FBBF24]" aria-hidden="true" />
+          <div className="max-w-[1180px] w-full mx-auto px-3 lg:px-6 pt-2.5">
+            <div className="px-3 py-2 rounded-md border border-[#272932] border-l-2 border-l-[#D4AF37] bg-[#141519] text-[#D2D5DD] text-[12px] flex items-start gap-2">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#D4AF37]" aria-hidden="true" />
               <span className="leading-snug">
                 Supabase environment variables are not set. Copy <code>.env.example</code> to <code>.env</code> with{' '}
                 <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>.
@@ -1170,22 +1206,22 @@ export default function App() {
         )}
 
         {feedbackBanner && (
-          <div className="max-w-[1180px] w-full mx-auto px-3 lg:px-6 pt-3">
+          <div className="max-w-[1180px] w-full mx-auto px-3 lg:px-6 pt-2.5">
             <div
               role={feedbackBanner.tone === 'warning' ? 'alert' : 'status'}
-              className={`px-3.5 py-2.5 rounded-xl border text-[13px] flex items-start justify-between gap-2.5 ${
+              className={`px-3 py-2 rounded-md border border-[#272932] border-l-2 bg-[#141519] text-[12px] flex items-start justify-between gap-2 ${
                 feedbackBanner.tone === 'success'
-                  ? 'bg-[#22C55E]/12 border-[#22C55E]/40 text-emerald-100'
+                  ? 'border-l-[#22C55E] text-[#F5F6F8]'
                   : feedbackBanner.tone === 'warning'
-                  ? 'bg-[#FBBF24]/12 border-[#FBBF24]/40 text-amber-100'
-                  : 'bg-[#38BDF8]/12 border-[#38BDF8]/40 text-sky-100'
+                  ? 'border-l-[#EF4444] text-[#F5F6F8]'
+                  : 'border-l-[#D4AF37] text-[#F5F6F8]'
               }`}
             >
               <div className="flex items-start gap-2 min-w-0">
                 {feedbackBanner.tone === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#22C55E]" aria-hidden="true" />
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#22C55E]" aria-hidden="true" />
                 ) : (
-                  <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#D4AF37]" aria-hidden="true" />
                 )}
                 <span className="leading-snug">{feedbackBanner.message}</span>
               </div>
@@ -1193,18 +1229,18 @@ export default function App() {
                 type="button"
                 onClick={() => setFeedbackBanner(null)}
                 aria-label="Dismiss notification"
-                className="p-0.5 rounded text-current/70 hover:text-current shrink-0 transition-[color] duration-150"
+                className="p-0.5 text-[#9A9EA8] hover:text-[#F5F6F8] shrink-0"
               >
-                <X className="w-4 h-4" aria-hidden="true" />
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
         )}
 
-        <div className="flex-1 w-full max-w-[1180px] mx-auto px-3 lg:px-6 pt-3.5 lg:pt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 lg:items-start">
+        <div className="flex-1 w-full max-w-[1180px] mx-auto lg:px-6 lg:pt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5 lg:items-start">
           <main className={`min-w-0 ${mainBottomPaddingClass}`}>
             {loading ? (
-              <div className="py-16 text-center text-[13px] font-mono text-[#A7B6CC]">
+              <div className="py-14 text-center text-[13px] text-[#9A9EA8]">
                 Loading live tournament slate...
               </div>
             ) : (
@@ -1244,13 +1280,12 @@ export default function App() {
                 )}
 
                 {activeTab === 'BOARD' && (
-                  <div className="space-y-3.5">
-                    <div className="hidden lg:block">
+                  <div>
+                    <div className="sticky top-[77px] z-20">
                       <LeagueFilterBar
                         leagueTabs={leagueTabs}
                         selectedLeague={selectedLeague}
                         onSelectLeague={(league) => navigateWithHistory({ league })}
-                        variant="inline"
                       />
                     </div>
                     <SportsbookBoard
@@ -1261,6 +1296,8 @@ export default function App() {
                       userPicks={boardLockedPicks}
                       fieldEntryCountByGame={fieldEntryCountByGame}
                       openGameHeatByGame={openGameHeatByGame}
+                      isSyncing={syncingBoard}
+                      recoveringGameIds={recoveringGameIds}
                       onToggleSelection={handleToggleSelection}
                       onOpenExposure={(game) => setExposureGameId(game.id)}
                     />
@@ -1289,9 +1326,9 @@ export default function App() {
                       entryFeeCents={contest?.entry_fee_cents ?? 0}
                     />
                   ) : (
-                    <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl p-8 text-center space-y-2 surface-elevated">
-                      <p className="text-[15px] font-semibold text-[#F4F7FB]">No entries yet</p>
-                      <p className="text-[13px] text-[#A7B6CC]">
+                    <div className="bg-[#141519] border-y lg:border border-[#272932] lg:rounded-md p-8 text-center space-y-1.5">
+                      <p className="text-[14px] font-semibold text-[#F5F6F8]">No entries yet</p>
+                      <p className="text-[12px] text-[#9A9EA8]">
                         Enter today’s free-to-play slate to claim your 20,000-chip stack.
                       </p>
                     </div>
@@ -1301,84 +1338,82 @@ export default function App() {
             )}
           </main>
 
-          {/* Persistent Desktop Utility Rail: Queued Slip, Stack Telemetry & Live Order Flow */}
+          {/* Desktop Right Desk Rail: Crisp Hairline-Bordered Matte Panels */}
           <aside
             aria-label="Desk status and live order flow"
-            className="hidden lg:flex flex-col gap-4 sticky top-[110px] pb-10"
+            className="hidden lg:flex flex-col gap-3 sticky top-[92px] pb-10"
           >
-            {/* Active Bet Slip Quick Card */}
+            {/* Active Bet Slip Card */}
             {betSlip.length > 0 && (
-              <div className="bg-[#111B2E] border border-[#DFB94E]/45 rounded-2xl p-4 space-y-3 surface-elevated">
+              <div className="bg-[#141519] border border-[#D4AF37] rounded-md p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Receipt className="w-4 h-4 text-[#DFB94E]" aria-hidden="true" />
-                    <h2 className="text-[14px] font-bold text-[#F4F7FB]">
-                      Queued bet slip
-                    </h2>
-                  </div>
-                  <span className="font-mono text-[12px] font-bold text-[#DFB94E] tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#F5F6F8]">
+                    <Receipt className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+                    <span>Bet slip</span>
+                  </span>
+                  <span className="text-[12px] font-semibold text-[#E5C158] tabular-nums">
                     {betSlip.length} {betSlip.length === 1 ? 'pick' : 'picks'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[13px] font-mono tabular-nums text-[#A7B6CC]">
-                  <span className="font-sans">Total stake</span>
-                  <strong className="text-[#F4F7FB]">
+                <div className="flex items-center justify-between text-[12px] tabular-nums text-[#9A9EA8]">
+                  <span>Total stake</span>
+                  <strong className="text-[#F5F6F8]">
                     {formatChips(slipValidation.totalSlipStake)} chips
                   </strong>
                 </div>
                 <button
                   type="button"
                   onClick={handleOpenSlipDrawer}
-                  className="w-full h-10 rounded-xl bg-[#DFB94E] hover:bg-[#EACA6B] text-[#070B14] font-bold text-[13px] transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.98]"
+                  className="w-full h-9 rounded-md bg-[#D4AF37] hover:bg-[#E5C158] text-[#0B0C0E] font-bold text-[12px] transition-[background-color] duration-150 ease-snappy"
                 >
                   Review and place wager
                 </button>
               </div>
             )}
 
-            {/* Stack & Minimum Deployment Desk Card */}
-            <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl p-4 space-y-3 surface-elevated">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[14px] font-bold text-[#F4F7FB]">
-                  Stack and deployment
+            {/* Stack & Minimum Deployment Desk Summary */}
+            <div className="bg-[#141519] border border-[#272932] rounded-md overflow-hidden">
+              <div className="px-3.5 py-2.5 border-b border-[#272932] flex items-center justify-between gap-2">
+                <h2 className="text-[13px] font-semibold text-[#F5F6F8]">
+                  Stack status
                 </h2>
-                <span className="font-mono text-[12px] text-[#A7B6CC] tabular-nums">
+                <span className="text-[11px] font-medium text-[#9A9EA8]">
                   {contest && contest.entry_fee_cents > 0 ? 'Paid' : 'Free-to-play'}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 divide-x divide-[#1C2A44] bg-[#09101E] border border-[#1C2A44] rounded-xl py-2.5 text-center font-mono tabular-nums">
-                <div className="px-2">
-                  <div className="font-sans text-[12px] text-[#8093B0]">Total</div>
-                  <div className="text-[14px] font-bold text-[#F4F7FB] mt-0.5">
+              <div className="grid grid-cols-3 divide-x divide-[#272932] border-b border-[#272932] text-center tabular-nums">
+                <div className="py-2.5 px-2">
+                  <div className="text-[11px] text-[#9A9EA8]">Total</div>
+                  <div className="font-broadcast text-[20px] font-bold text-[#F5F6F8] leading-tight">
                     {formatShortChips(userTotalStack)}
                   </div>
                 </div>
-                <div className="px-2">
-                  <div className="font-sans text-[12px] text-[#8093B0]">Avail</div>
-                  <div className="text-[14px] font-bold text-[#22C55E] mt-0.5">
+                <div className="py-2.5 px-2">
+                  <div className="text-[11px] text-[#9A9EA8]">Avail</div>
+                  <div className="font-broadcast text-[20px] font-bold text-[#F5F6F8] leading-tight">
                     {formatShortChips(userAvailableChips)}
                   </div>
                 </div>
-                <div className="px-2">
-                  <div className="font-sans text-[12px] text-[#8093B0]">Pending</div>
-                  <div className="text-[14px] font-bold text-[#38BDF8] mt-0.5">
+                <div className="py-2.5 px-2">
+                  <div className="text-[11px] text-[#9A9EA8]">Pending</div>
+                  <div className="font-broadcast text-[20px] font-bold text-[#9A9EA8] leading-tight">
                     {formatShortChips(userPendingChips)}
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[12px] font-mono tabular-nums">
-                  <span className="font-sans text-[#A7B6CC]">12k minimum progress</span>
-                  <span className={desktopClearedMin ? 'text-[#22C55E] font-semibold' : 'text-[#FBBF24] font-semibold'}>
+              <div className="p-3 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] tabular-nums">
+                  <span className="text-[#9A9EA8]">12k minimum deployment</span>
+                  <span className={desktopClearedMin ? 'text-[#E5C158] font-semibold' : 'text-[#F5F6F8] font-semibold'}>
                     {formatChips(userTotalWagered)} / {formatChips(minDeployment)}
                   </span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-[#152238] border border-[#243658] overflow-hidden">
+                <div className="h-1.5 w-full bg-[#1C1E24] overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-[width,background-color] duration-[220ms] ease-snappy ${
-                      desktopClearedMin ? 'bg-[#22C55E]' : 'bg-[#FBBF24]'
+                    className={`h-full transition-[width,background-color] duration-200 ease-snappy ${
+                      desktopClearedMin ? 'bg-[#D4AF37]' : 'bg-[#9A9EA8]'
                     }`}
                     style={{ width: `${desktopDeploymentPct}%` }}
                   />
@@ -1388,79 +1423,81 @@ export default function App() {
 
             {/* Live Anonymous Order Flow Rail (hidden when already viewing full Order Flow tab) */}
             {!(activeTab === 'PICKS' && picksSubTab === 'FEED') && (
-              <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl overflow-hidden surface-elevated">
-              <div className="px-4 py-3 bg-[#0C1526] border-b border-[#1C2A44] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Radio
-                    className={`w-4 h-4 shrink-0 ${isFeedPaused ? 'text-[#8093B0]' : 'text-[#22C55E]'}`}
-                    aria-hidden="true"
-                  />
-                  <h2 className="text-[14px] font-bold text-[#F4F7FB] truncate">
-                    Anonymous tape
-                  </h2>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={handleToggleFeedPause}
-                    aria-label={isFeedPaused ? 'Resume live tape' : 'Pause live tape'}
-                    className="h-7 px-2.5 rounded-lg border border-[#2A3E63] bg-[#09101E] text-[12px] font-mono text-[#D8E2F0] hover:text-white hover:border-[#38BDF8]/60 inline-flex items-center gap-1 transition-[border-color,color] duration-150 ease-snappy"
-                  >
-                    {isFeedPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-                    <span>{isFeedPaused ? 'Paused' : 'Live'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateWithHistory({ tab: 'PICKS', picksSubTab: 'FEED' })}
-                    className="h-7 px-2 rounded-lg text-[12px] font-semibold text-[#38BDF8] hover:text-sky-200 transition-[color] duration-150"
-                  >
-                    Full
-                  </button>
-                </div>
-              </div>
-
-              <div className="divide-y divide-[#1C2A44]/80 max-h-[360px] overflow-y-auto">
-                {liveFeed.length === 0 ? (
-                  <div className="px-4 py-6 text-center text-[13px] text-[#8093B0]">
-                    Order flow appears here as wagers are placed.
-                  </div>
-                ) : (
-                  liveFeed.slice(0, 7).map((feedItem) => (
-                    <div
-                      key={feedItem.id}
-                      className={`px-4 py-2.5 flex items-center justify-between gap-2 ${
-                        feedItem.isUserJustPlaced ? 'bg-[#DFB94E]/10' : ''
+              <div className="bg-[#141519] border border-[#272932] rounded-md overflow-hidden">
+                <div className="px-3.5 py-2.5 border-b border-[#272932] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                        isFeedPaused ? 'bg-[#6E727D]' : 'bg-[#22C55E] animate-live-beacon'
                       }`}
+                      aria-hidden="true"
+                    />
+                    <h2 className="text-[13px] font-semibold text-[#F5F6F8] truncate">
+                      Anonymous tape
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleToggleFeedPause}
+                      aria-label={isFeedPaused ? 'Resume live tape' : 'Pause live tape'}
+                      className="h-6 px-2 rounded border border-[#272932] bg-[#1C1E24] text-[11px] font-medium text-[#F5F6F8] hover:border-[#3A3D4A] inline-flex items-center gap-1 transition-[border-color] duration-150"
                     >
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-semibold text-[#F4F7FB] truncate">
-                          {feedItem.sideLabel}
-                        </div>
-                        <div className="text-[12px] font-mono text-[#8093B0] tabular-nums truncate">
-                          <span className="text-[#38BDF8]">{feedItem.league}</span> · {feedItem.gameShort} · {feedItem.timestamp}
-                        </div>
-                      </div>
-                      <div className="text-right font-mono tabular-nums shrink-0">
-                        <div
-                          className={`text-[13px] font-bold ${
-                            feedItem.isUserJustPlaced
-                              ? 'text-[#DFB94E]'
-                              : feedItem.chips >= 3000
-                              ? 'text-[#22C55E]'
-                              : 'text-[#F4F7FB]'
-                          }`}
-                        >
-                          {formatChips(feedItem.chips)}
-                        </div>
-                        <div className="text-[12px] text-[#A7B6CC]">
-                          {formatAmericanOdds(feedItem.odds)}
-                        </div>
-                      </div>
+                      {isFeedPaused ? <Play className="w-2.5 h-2.5" /> : <Pause className="w-2.5 h-2.5" />}
+                      <span>{isFeedPaused ? 'Paused' : 'Live'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigateWithHistory({ tab: 'PICKS', picksSubTab: 'FEED' })}
+                      className="text-[12px] font-semibold text-[#E5C158] hover:text-[#F5F6F8] transition-[color] duration-150"
+                    >
+                      Full
+                    </button>
+                  </div>
+                </div>
+
+                <div className="divide-y divide-[#272932] max-h-[380px] overflow-y-auto">
+                  {liveFeed.length === 0 ? (
+                    <div className="px-3.5 py-6 text-center text-[12px] text-[#9A9EA8]">
+                      Order flow appears here as wagers are placed.
                     </div>
-                  ))
-                )}
+                  ) : (
+                    liveFeed.slice(0, 8).map((feedItem) => (
+                      <div
+                        key={feedItem.id}
+                        className={`px-3.5 py-2 flex items-center justify-between gap-2 ${
+                          feedItem.isUserJustPlaced ? 'bg-[#D4AF37]/[0.1]' : ''
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[12px] font-semibold text-[#F5F6F8] truncate">
+                            {feedItem.sideLabel}
+                          </div>
+                          <div className="text-[11px] text-[#9A9EA8] tabular-nums truncate">
+                            {feedItem.league} · {feedItem.gameShort} · {feedItem.timestamp}
+                          </div>
+                        </div>
+                        <div className="text-right tabular-nums shrink-0">
+                          <div
+                            className={`text-[12px] font-bold ${
+                              feedItem.isUserJustPlaced
+                                ? 'text-[#E5C158]'
+                                : feedItem.chips >= 3000
+                                ? 'text-[#F5F6F8]'
+                                : 'text-[#D2D5DD]'
+                            }`}
+                          >
+                            {formatChips(feedItem.chips)}
+                          </div>
+                          <div className="text-[11px] text-[#9A9EA8]">
+                            {formatAmericanOdds(feedItem.odds)}
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
-            </div>
             )}
           </aside>
         </div>
@@ -1471,6 +1508,18 @@ export default function App() {
           betSlipCount={betSlip.length}
           totalSlipStake={slipValidation.totalSlipStake}
           onOpenSlip={handleOpenSlipDrawer}
+          boardBadgeCount={boardBadgeCount}
+          liveGameCount={liveGameCount}
+          lockedGameCount={lockedGames.length}
+          onOpenFieldExposure={
+            lockedGames.length > 0
+              ? () => {
+                  const firstLive =
+                    lockedGames.find((g) => g.status === 'LIVE') ?? lockedGames[0];
+                  if (firstLive) setExposureGameId(firstLive.id);
+                }
+              : undefined
+          }
           leagueTabs={leagueTabs}
           selectedLeague={selectedLeague}
           onSelectLeague={(league) => navigateWithHistory({ league })}

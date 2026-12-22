@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { BarChart3, Lock } from 'lucide-react';
+import { ChevronRight, Lock } from 'lucide-react';
 import {
   formatAmericanOdds,
   formatCompactFlow,
@@ -8,6 +8,7 @@ import {
   getMarketKey,
   getSelectionKey,
 } from '../engine/bettingEngine';
+import { useBoardLiveDeltas } from '../hooks/useBoardLiveDeltas';
 import {
   BetSlipItem,
   Game,
@@ -29,6 +30,8 @@ interface SportsbookBoardProps {
   userPicks: PlacedPick[];
   fieldEntryCountByGame: Record<string, number>;
   openGameHeatByGame: Record<string, OpenGameHeatSummary>;
+  isSyncing?: boolean;
+  recoveringGameIds?: string[];
   onToggleSelection: (game: Game, market: MarketType, side: SelectionSide) => void;
   onOpenExposure: (game: Game) => void;
 }
@@ -47,6 +50,46 @@ function isWinningLeg(game: Game, market: MarketType, side: SelectionSide): bool
   return side === 'OVER' ? total > game.odds.total.line : total < game.odds.total.line;
 }
 
+/**
+ * Truncation guard: scales typography down cleanly for medium names and
+ * switches to crisp short codes on compact mobile rows before clipping.
+ */
+function renderSafeTeamName(
+  name: string,
+  abbr: string,
+  fullName: string,
+  hasInlineScore: boolean,
+  isEmphasized: boolean
+) {
+  const colorClass = isEmphasized ? 'text-[#F5F6F8]' : 'text-[#9A9EA8]';
+  const mobileCharBudget = hasInlineScore ? 9 : 13;
+  const needsCompactCodeOnMobile = name.length > mobileCharBudget;
+  const scaleClass =
+    name.length > 10
+      ? 'text-[12px] tracking-[-0.015em]'
+      : 'text-[13px]';
+
+  return (
+    <span
+      title={fullName}
+      className={`font-semibold leading-tight min-w-0 ${colorClass}`}
+    >
+      {needsCompactCodeOnMobile ? (
+        <>
+          <span className="sm:hidden text-[13px] font-bold tracking-[0.01em]">
+            {abbr}
+          </span>
+          <span className={`hidden sm:inline truncate block ${scaleClass}`}>
+            {name}
+          </span>
+        </>
+      ) : (
+        <span className={`block truncate ${scaleClass}`}>{name}</span>
+      )}
+    </span>
+  );
+}
+
 export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
   games,
   selectedLeague,
@@ -55,9 +98,18 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
   userPicks,
   fieldEntryCountByGame,
   openGameHeatByGame,
+  isSyncing = false,
+  recoveringGameIds = [],
   onToggleSelection,
   onOpenExposure,
 }) => {
+  const { oddsFlashes, scoreDeltas } = useBoardLiveDeltas(games);
+
+  const recoveringGameSet = useMemo(
+    () => new Set(recoveringGameIds),
+    [recoveringGameIds]
+  );
+
   const filteredGames = useMemo(
     () =>
       selectedLeague === 'ALL'
@@ -157,7 +209,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
   };
 
   return (
-    <section aria-label="Tournament slate" className="space-y-4">
+    <section aria-label="Tournament slate">
       <div
         onPointerDown={handleBoardPointerDown}
         onPointerUp={handleBoardPointerUp}
@@ -166,155 +218,189 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
         className="touch-pan-y select-none"
       >
         {groupedSections.length === 0 ? (
-          <div className="bg-[#111B2E] border border-[#1C2A44] rounded-2xl p-8 text-center space-y-3 surface-elevated">
-            <p className="text-[14px] font-semibold text-[#F4F7FB]">
+          <div className="bg-[#141519] border-b lg:border lg:border-t-0 border-[#272932] lg:rounded-b-md p-8 text-center space-y-3">
+            <p className="text-[14px] font-semibold text-[#F5F6F8]">
               No games visible with current league filters.
             </p>
             <button
               type="button"
               onClick={() => setSelectedLeague('ALL')}
-              className="h-10 px-4 text-[13px] font-bold rounded-xl bg-[#DFB94E] text-[#070B14] hover:bg-[#EACA6B] transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.98]"
+              className="h-9 px-4 text-[12px] font-bold rounded-md bg-[#D4AF37] text-[#0B0C0E] hover:bg-[#E5C158] active:scale-[0.97] transition-[background-color,transform] duration-[130ms] ease-snappy"
             >
               Show all leagues
             </button>
           </div>
         ) : (
-          <div className="space-y-5">
-            {groupedSections.map((section) => {
-              const allStartedOrFinal = section.games.every(
-                (g) => g.status !== 'UPCOMING'
-              );
-
-              return (
-                <div key={section.league} className="space-y-2.5">
-                  {/* Aligned League & Market Column Header */}
-                  <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,66px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,88px)] gap-1.5 sm:gap-2 items-center px-3">
-                    <h2 className="text-[15px] font-extrabold tracking-[-0.015em] text-[#38BDF8]">
-                      {section.league}
-                    </h2>
-                    {allStartedOrFinal ? (
-                      <>
-                        <div className="col-span-2" />
-                        <div className="text-[12px] font-medium text-[#8093B0] text-center">
-                          Score
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="text-[12px] font-medium text-[#8093B0] text-center">
-                          Spread
-                        </div>
-                        <div className="text-[12px] font-medium text-[#8093B0] text-center">
-                          ML
-                        </div>
-                        <div className="text-[12px] font-medium text-[#8093B0] text-center">
-                          Total
-                        </div>
-                      </>
-                    )}
+          <div className="bg-[#141519] border-b lg:border lg:border-t-0 border-[#272932] lg:rounded-b-md divide-y divide-[#272932]">
+            {groupedSections.map((section) => (
+              <div key={section.league}>
+                {/* Sticky Fixed 3-Column Header (Spread | Total | Money — zero reflow across live/final/blowouts) */}
+                <div className="sticky top-[117px] z-10 bg-[#0B0C0E] border-b border-[#272932] grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center px-3 h-7">
+                  <h2 className="text-[12px] font-bold text-[#F5F6F8]">
+                    {section.league}
+                  </h2>
+                  <div className="text-[11px] font-semibold text-[#9A9EA8] text-center">
+                    Spread
                   </div>
+                  <div className="text-[11px] font-semibold text-[#9A9EA8] text-center">
+                    Total
+                  </div>
+                  <div className="text-[11px] font-semibold text-[#9A9EA8] text-center">
+                    Money
+                  </div>
+                </div>
 
-                  {/* Game Cards */}
-                  <div className="space-y-2.5">
-                    {section.games.map((game) => {
-                      const isLockedGame = game.status !== 'UPCOMING';
-                      const hasUserWager = userPickedGameIds.has(game.id);
-                      const exposedCount = fieldEntryCountByGame[game.id] ?? 0;
+                {/* High-Density 2-Row Matchup List */}
+                <div className="divide-y divide-[#272932]">
+                  {section.games.map((game) => {
+                    const isLockedGame = game.status !== 'UPCOMING';
+                    const isFinalGame = game.status === 'FINAL';
+                    const isLiveGame = game.status === 'LIVE';
+                    const hasUserWager = userPickedGameIds.has(game.id);
+                    const exposedCount = fieldEntryCountByGame[game.id] ?? 0;
+                    const isRecoveringGame = recoveringGameSet.has(game.id);
+                    const showCellShimmer = isRecoveringGame || (isSyncing && !isFinalGame);
 
-                      const [awayPrimary, awaySecondary] = getTeamColors(
-                        game.league,
-                        game.away.fullName,
-                        game.away.abbr
+                    const [awayPrimary, awaySecondary] = getTeamColors(
+                      game.league,
+                      game.away.fullName,
+                      game.away.abbr
+                    );
+                    const [homePrimary, homeSecondary] = getTeamColors(
+                      game.league,
+                      game.home.fullName,
+                      game.home.abbr
+                    );
+
+                    const awayScore = game.score?.away;
+                    const homeScore = game.score?.home;
+                    const hasInlineScore =
+                      isLockedGame &&
+                      (typeof awayScore === 'number' || typeof homeScore === 'number');
+                    const awayLeads =
+                      typeof awayScore === 'number' &&
+                      typeof homeScore === 'number' &&
+                      awayScore > homeScore;
+                    const homeLeads =
+                      typeof awayScore === 'number' &&
+                      typeof homeScore === 'number' &&
+                      homeScore > awayScore;
+
+                    const awayScoreDelta = scoreDeltas[`${game.id}_AWAY`];
+                    const homeScoreDelta = scoreDeltas[`${game.id}_HOME`];
+
+                    const isMarketAvailable = (market: MarketType) => {
+                      if (market === 'SPREAD') return game.odds.spread.available;
+                      if (market === 'MONEYLINE') return game.odds.moneyline.available;
+                      return game.odds.total.available;
+                    };
+
+                    const renderPriceTile = (
+                      market: MarketType,
+                      side: SelectionSide,
+                      topLine: string | null,
+                      odds: number
+                    ) => {
+                      const selKey = getSelectionKey(game.id, market, side);
+                      const marketKey = getMarketKey(game.id, market);
+                      const placedOnMarket = userPickByMarket.get(marketKey);
+                      const isThisPlacedSide = placedOnMarket?.side === side;
+                      const isHedgeBlocked = Boolean(
+                        placedOnMarket && placedOnMarket.side !== side
                       );
-                      const [homePrimary, homeSecondary] = getTeamColors(
-                        game.league,
-                        game.home.fullName,
-                        game.home.abbr
-                      );
+                      const isSelected = slipKeys.has(selKey);
+                      const won = isWinningLeg(game, market, side);
+                      const marketOpen = isMarketAvailable(market);
+                      const hasValidClosingPrice = odds !== 0;
+                      const flash = oddsFlashes[selKey];
 
-                      const awayScore = game.score?.away;
-                      const homeScore = game.score?.home;
-                      const awayLeads =
-                        typeof awayScore === 'number' &&
-                        typeof homeScore === 'number' &&
-                        awayScore > homeScore;
-                      const homeLeads =
-                        typeof awayScore === 'number' &&
-                        typeof homeScore === 'number' &&
-                        homeScore > awayScore;
+                      // Centered padlock in same-sized tile when locked at tip, anti-hedged, or suspended
+                      const showPadlock =
+                        isHedgeBlocked ||
+                        (isLockedGame && !isThisPlacedSide && !(isFinalGame && hasValidClosingPrice)) ||
+                        (!isLockedGame && !marketOpen && !isThisPlacedSide);
 
-                      const isMarketAvailable = (market: MarketType) => {
-                        if (market === 'SPREAD') return game.odds.spread.available;
-                        if (market === 'MONEYLINE') return game.odds.moneyline.available;
-                        return game.odds.total.available;
-                      };
+                      const lockReason = isHedgeBlocked
+                        ? 'Locked — anti-hedging rule'
+                        : isLockedGame
+                        ? 'Locked at tip'
+                        : 'Suspended';
 
-                      const renderOddsPill = (
-                        market: MarketType,
-                        side: SelectionSide,
-                        topLine: string | null,
-                        odds: number
-                      ) => {
-                        const selKey = getSelectionKey(game.id, market, side);
-                        const marketKey = getMarketKey(game.id, market);
-                        const placedOnMarket = userPickByMarket.get(marketKey);
-                        const isThisPlacedSide = placedOnMarket?.side === side;
-                        const isHedgeBlocked = Boolean(
-                          placedOnMarket && placedOnMarket.side !== side
-                        );
-                        const isSelected = slipKeys.has(selKey);
-                        const won = isWinningLeg(game, market, side);
-                        const marketOpen = isMarketAvailable(market);
-                        const disabled = isLockedGame || Boolean(placedOnMarket) || !marketOpen;
+                      const disabled = isLockedGame || Boolean(placedOnMarket) || !marketOpen;
 
-                        return (
-                          <button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => onToggleSelection(game, market, side)}
-                            aria-pressed={isSelected}
-                            title={
-                              isThisPlacedSide
-                                ? `Final wager: ${formatShortChips(placedOnMarket!.stake)}`
-                                : isHedgeBlocked
-                                ? 'Locked by anti-hedging rule'
-                                : !marketOpen
-                                ? 'Line unavailable or stale'
-                                : undefined
-                            }
-                            className={`relative w-full min-h-[46px] px-1 rounded-xl border text-center transition-[background-color,border-color,color,transform] duration-150 ease-snappy flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E] ${
-                              isSelected
-                                ? 'bg-[#DFB94E] border-[#EACA6B] text-[#070B14] font-bold shadow-[0_4px_14px_-4px_rgba(223,185,78,0.55)] active:scale-[0.97]'
-                                : won
-                                ? 'bg-[#22C55E]/15 border-[#22C55E]/55 text-[#22C55E]'
-                                : isThisPlacedSide
-                                ? 'bg-[#38BDF8]/14 border-[#38BDF8]/55 text-[#38BDF8] cursor-not-allowed'
-                                : isHedgeBlocked
-                                ? 'bg-[#070B14] border-[#172236] text-[#556684] cursor-not-allowed'
-                                : isLockedGame || !marketOpen
-                                ? 'bg-[#09101E] border-[#172236] text-[#556684] cursor-not-allowed'
-                                : 'bg-[#09101E] border-[#1C2A44] text-[#F4F7FB] hover:border-[#DFB94E]/60 hover:bg-[#15233C] active:scale-[0.97]'
-                            }`}
+                      const tileLabel = showPadlock
+                        ? lockReason
+                        : isThisPlacedSide
+                        ? `Final wager: ${formatShortChips(placedOnMarket!.stake)}`
+                        : topLine
+                        ? `${topLine} at ${formatAmericanOdds(odds)}`
+                        : formatAmericanOdds(odds);
+
+                      return (
+                        <button
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => onToggleSelection(game, market, side)}
+                          aria-pressed={isSelected}
+                          aria-label={tileLabel}
+                          title={tileLabel}
+                          className={`relative w-full h-[44px] px-1 rounded-md border text-center tabular-nums transition-[background-color,border-color,color,transform] duration-[130ms] ease-snappy flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] ${
+                            isSelected
+                              ? 'bg-[#D4AF37]/[0.14] border-[#D4AF37] text-[#E5C158] active:scale-[0.97]'
+                              : won
+                              ? 'bg-[#22C55E]/[0.14] border-[#22C55E]/65 text-[#22C55E]'
+                              : isThisPlacedSide
+                              ? 'bg-[#1C1E24] border-[#D4AF37]/75 text-[#E5C158] cursor-not-allowed'
+                              : showPadlock
+                              ? 'bg-[#111216] border-[#23252E] text-[#5C606B] cursor-not-allowed'
+                              : isLockedGame
+                              ? 'bg-[#141519] border-[#23252E] text-[#6E727D] cursor-not-allowed'
+                              : 'bg-[#1C1E24] border-[#272932] text-[#F5F6F8] hover:border-[#3E4150] hover:bg-[#23262F] active:scale-[0.97]'
+                          }`}
+                        >
+                          {/* Compositor-only Odds Flash (Steam/Drift) overlay — preserves gold slip border */}
+                          {flash && !showPadlock && (
+                            <span
+                              key={`flash-${flash.seq}`}
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute inset-0 rounded-[5px] animate-odds-flash ${
+                                flash.dir === 'drift' ? 'bg-[#22C55E]' : 'bg-[#EF4444]'
+                              }`}
+                            />
+                          )}
+
+                          {/* Cell-level compositor Sync Shimmer during reconnect or ODDS_CHANGED recovery */}
+                          {showCellShimmer && !isFinalGame && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 rounded-[5px] overflow-hidden"
+                            >
+                              <span className="block w-full h-full sync-shimmer-bar" />
+                            </span>
+                          )}
+
+                          {/* Fast 0.96 -> 1 Lock/Price Crossfade inside fixed 44px tile (zero reflow) */}
+                          <span
+                            key={showPadlock ? 'lock' : 'price'}
+                            className="relative z-10 flex flex-col items-center justify-center animate-tile-swap"
                           >
-                            {isHedgeBlocked ? (
-                              <span className="flex flex-col items-center justify-center leading-none gap-0.5">
-                                <Lock className="w-3.5 h-3.5 text-[#F87171]/75" aria-hidden="true" />
-                                <span className="text-[10px] font-mono text-[#6B7E9E]">Locked</span>
-                              </span>
-                            ) : !marketOpen && !isThisPlacedSide ? (
-                              <span className="font-mono text-[12px] font-semibold text-[#556684] leading-none">
-                                --
-                              </span>
+                            {showPadlock ? (
+                              <Lock
+                                className={`w-3.5 h-3.5 ${
+                                  isHedgeBlocked ? 'text-[#EF4444]/75' : 'text-[#5C606B]'
+                                }`}
+                                aria-hidden="true"
+                              />
                             ) : topLine === null ? (
                               <span
-                                className={`font-mono text-[13px] font-bold tabular-nums leading-none ${
-                                  isSelected
-                                    ? 'text-[#070B14]'
+                                className={`text-[12px] font-bold leading-none ${
+                                  isSelected || isThisPlacedSide
+                                    ? 'text-[#E5C158]'
                                     : won
                                     ? 'text-[#22C55E]'
-                                    : isThisPlacedSide
-                                    ? 'text-[#38BDF8]'
-                                    : 'text-[#F4F7FB]'
+                                    : isLockedGame
+                                    ? 'text-[#9A9EA8]'
+                                    : 'text-[#F5F6F8]'
                                 }`}
                               >
                                 {formatAmericanOdds(odds)}
@@ -322,320 +408,246 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                             ) : (
                               <>
                                 <span
-                                  className={`font-mono text-[12px] sm:text-[13px] font-bold tabular-nums leading-tight ${
-                                    isSelected
-                                      ? 'text-[#070B14]'
+                                  className={`text-[12px] font-bold leading-tight ${
+                                    isSelected || isThisPlacedSide
+                                      ? 'text-[#E5C158]'
                                       : won
                                       ? 'text-[#22C55E]'
-                                      : isThisPlacedSide
-                                      ? 'text-[#38BDF8]'
-                                      : 'text-[#F4F7FB]'
+                                      : isLockedGame
+                                      ? 'text-[#9A9EA8]'
+                                      : 'text-[#F5F6F8]'
                                   }`}
                                 >
                                   {topLine}
                                 </span>
                                 <span
-                                  className={`font-mono text-[11px] sm:text-[12px] font-medium tabular-nums leading-tight mt-0.5 ${
-                                    isSelected
-                                      ? 'text-[#070B14]/80 font-semibold'
+                                  className={`text-[11px] font-medium leading-tight mt-0.5 ${
+                                    isSelected || isThisPlacedSide
+                                      ? 'text-[#E5C158]/85'
                                       : won
-                                      ? 'text-[#22C55E]/90'
-                                      : isThisPlacedSide
-                                      ? 'text-[#38BDF8]/85'
-                                      : 'text-[#7DD3FC]'
+                                      ? 'text-[#22C55E]/85'
+                                      : 'text-[#9A9EA8]'
                                   }`}
                                 >
                                   {formatAmericanOdds(odds)}
                                 </span>
                               </>
                             )}
+                          </span>
 
-                            {isThisPlacedSide && placedOnMarket && (
-                              <span
-                                className={`absolute -top-2 right-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none tabular-nums ring-2 ring-[#111B2E] ${
-                                  isSelected
-                                    ? 'bg-[#070B14] text-[#DFB94E]'
-                                    : 'bg-[#38BDF8] text-[#070B14]'
-                                }`}
-                              >
-                                {formatShortChips(placedOnMarket.stake)}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      };
-
-                      const renderScoreCell = (
-                        scoreVal: number | undefined,
-                        isLeading: boolean
-                      ) => (
-                        <div
-                          className={`w-[66px] sm:w-[88px] h-[46px] rounded-xl border flex items-center justify-center font-mono text-[18px] font-bold tabular-nums shrink-0 ${
-                            isLeading
-                              ? 'bg-[#09101E] border-[#2A3E63] text-[#F4F7FB]'
-                              : 'bg-[#09101E] border-[#1C2A44] text-[#8093B0]'
-                          }`}
-                        >
-                          {typeof scoreVal === 'number' ? scoreVal : '--'}
-                        </div>
+                          {isThisPlacedSide && placedOnMarket && (
+                            <span className="absolute -top-1.5 right-1 z-20 px-1 rounded-[3px] bg-[#D4AF37] text-[#0B0C0E] text-[9px] font-bold leading-tight">
+                              {formatShortChips(placedOnMarket.stake)}
+                            </span>
+                          )}
+                        </button>
                       );
+                    };
 
-                      const cardClasses = `bg-[#111B2E] rounded-2xl overflow-hidden transition-[border-color,background-color] duration-150 ease-snappy w-full text-left surface-elevated ${
-                        hasUserWager
-                          ? 'border border-[#DFB94E]/50 border-l-[3px] border-l-[#DFB94E]'
-                          : 'border border-[#1C2A44]'
-                      }`;
+                    const heat = openGameHeatByGame[game.id];
+                    const hasFlow = Boolean(heat && heat.totalChips > 0);
+                    const rowAccentClass = hasUserWager
+                      ? 'border-l-2 border-l-[#D4AF37]'
+                      : '';
 
-                      if (isLockedGame) {
-                        return (
-                          <button
-                            key={game.id}
-                            type="button"
-                            onClick={() => onOpenExposure(game)}
-                            className={`${cardClasses} hover:border-[#38BDF8]/65 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E]`}
-                          >
-                            <div className="px-3 py-3">
-                              <div className="flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                  <TeamSportIcon
-                                    league={game.league}
-                                    teamName={game.away.fullName}
-                                    primaryColor={awayPrimary}
-                                    secondaryColor={awaySecondary}
-                                    size={24}
-                                  />
-                                  <div className="min-w-0 leading-tight">
-                                    <div
-                                      className={`text-[14px] font-semibold truncate ${
-                                        awayLeads ? 'text-[#F4F7FB]' : 'text-[#A7B6CC]'
-                                      }`}
-                                    >
-                                      {game.away.name}
-                                    </div>
-                                    <div className="text-[12px] font-mono text-[#8093B0] tabular-nums">
-                                      {game.away.record}
-                                    </div>
-                                  </div>
-                                </div>
-                                {renderScoreCell(awayScore, awayLeads)}
-                              </div>
-
-                              <div className="my-2 flex items-center gap-2">
-                                <span className="w-6 text-center font-mono text-[11px] font-semibold text-[#6B7E9E] leading-none shrink-0">
-                                  @
-                                </span>
-                                <div className="h-px flex-1 bg-[#1C2A44]" />
-                              </div>
-
-                              <div className="flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                  <TeamSportIcon
-                                    league={game.league}
-                                    teamName={game.home.fullName}
-                                    primaryColor={homePrimary}
-                                    secondaryColor={homeSecondary}
-                                    size={24}
-                                  />
-                                  <div className="min-w-0 leading-tight">
-                                    <div
-                                      className={`text-[14px] font-semibold truncate ${
-                                        homeLeads ? 'text-[#F4F7FB]' : 'text-[#A7B6CC]'
-                                      }`}
-                                    >
-                                      {game.home.name}
-                                    </div>
-                                    <div className="text-[12px] font-mono text-[#8093B0] tabular-nums">
-                                      {game.home.record}
-                                    </div>
-                                  </div>
-                                </div>
-                                {renderScoreCell(homeScore, homeLeads)}
-                              </div>
-                            </div>
-
-                            <div className="px-3 py-2 bg-[#0A1221] border-t border-[#1C2A44] flex items-center justify-between text-[12px]">
-                              {game.status === 'FINAL' ? (
-                                <span className="font-mono font-semibold text-[#D8E2F0]">
-                                  {game.liveNote || 'Final'}
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#22C55E] tabular-nums">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
-                                  <span>Live · Locked · {game.liveNote}</span>
-                                </span>
-                              )}
-
-                              <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#38BDF8]">
-                                <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>{exposedCount} revealed</span>
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      }
-
-                      return (
-                        <article key={game.id} className={cardClasses}>
-                          <div className="px-3 py-3">
-                            <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,66px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,88px)] gap-1.5 sm:gap-2 items-center">
-                              <button
-                                type="button"
-                                onClick={() => onOpenExposure(game)}
-                                aria-label={`View anonymized splits for ${game.away.name} at ${game.home.name}`}
-                                className="flex items-center gap-2 min-w-0 pr-1 py-1 -ml-1 pl-1 rounded-lg hover:bg-white/[0.04] text-left transition-[background-color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E]"
-                              >
+                    return (
+                      <article
+                        key={game.id}
+                        className={`bg-[#141519] ${rowAccentClass}`}
+                      >
+                        <div className="px-3 py-2 space-y-1.5">
+                          {/* Away Row — Fixed 3-Column Grid Across All States */}
+                          <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center">
+                            <button
+                              type="button"
+                              onClick={() => onOpenExposure(game)}
+                              aria-label={`View ${isLockedGame ? 'revealed picks' : 'anonymized splits'} for ${game.away.name} at ${game.home.name}`}
+                              className="flex items-center justify-between gap-1.5 min-w-0 pr-1 py-0.5 text-left rounded hover:bg-[#1C1E24] transition-[background-color] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37]"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
                                 <TeamSportIcon
                                   league={game.league}
                                   teamName={game.away.fullName}
+                                  abbr={game.away.abbr}
                                   primaryColor={awayPrimary}
                                   secondaryColor={awaySecondary}
-                                  size={24}
+                                  size={22}
                                 />
-                                <div className="min-w-0 leading-tight">
-                                  <div className="text-[14px] font-semibold truncate text-[#F4F7FB]">
-                                    {game.away.name}
-                                  </div>
-                                  <div className="text-[12px] font-mono text-[#8093B0] tabular-nums">
-                                    {game.away.record}
-                                  </div>
-                                </div>
-                              </button>
-
-                              {renderOddsPill(
-                                'SPREAD',
-                                'AWAY',
-                                formatSpread(game.odds.spread.awayLine),
-                                game.odds.spread.awayOdds
+                                {renderSafeTeamName(
+                                  game.away.name,
+                                  game.away.abbr,
+                                  game.away.fullName,
+                                  hasInlineScore,
+                                  !isLockedGame || awayLeads
+                                )}
+                              </div>
+                              {hasInlineScore && (
+                                <span className="relative inline-flex items-center justify-end min-w-[24px] px-1 rounded shrink-0">
+                                  {awayScoreDelta && (
+                                    <span
+                                      key={`away-hl-${awayScoreDelta.seq}`}
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute inset-0 rounded bg-[#D4AF37] animate-score-highlight"
+                                    />
+                                  )}
+                                  <span
+                                    key={awayScoreDelta ? `away-pop-${awayScoreDelta.seq}` : 'away-rest'}
+                                    className={`relative font-broadcast text-[19px] font-bold leading-none tabular-nums inline-block ${
+                                      awayScoreDelta ? 'animate-score-pop' : ''
+                                    } ${awayLeads ? 'text-[#F5F6F8]' : 'text-[#9A9EA8]'}`}
+                                  >
+                                    {typeof awayScore === 'number' ? awayScore : '--'}
+                                  </span>
+                                </span>
                               )}
-                              {renderOddsPill(
-                                'MONEYLINE',
-                                'AWAY',
-                                null,
-                                game.odds.moneyline.awayOdds
-                              )}
-                              {renderOddsPill(
-                                'TOTAL',
-                                'OVER',
-                                `O ${game.odds.total.line}`,
-                                game.odds.total.overOdds
-                              )}
-                            </div>
+                            </button>
 
-                            <div className="my-2 flex items-center gap-2">
-                              <span className="w-6 text-center font-mono text-[11px] font-semibold text-[#6B7E9E] leading-none shrink-0">
-                                @
-                              </span>
-                              <div className="h-px flex-1 bg-[#1C2A44]" />
-                            </div>
+                            {renderPriceTile(
+                              'SPREAD',
+                              'AWAY',
+                              formatSpread(game.odds.spread.awayLine),
+                              game.odds.spread.awayOdds
+                            )}
+                            {renderPriceTile(
+                              'TOTAL',
+                              'OVER',
+                              `o${game.odds.total.line}`,
+                              game.odds.total.overOdds
+                            )}
+                            {renderPriceTile(
+                              'MONEYLINE',
+                              'AWAY',
+                              null,
+                              game.odds.moneyline.awayOdds
+                            )}
+                          </div>
 
-                            <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,66px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,88px)] gap-1.5 sm:gap-2 items-center">
-                              <button
-                                type="button"
-                                onClick={() => onOpenExposure(game)}
-                                aria-label={`View anonymized splits for ${game.away.name} at ${game.home.name}`}
-                                className="flex items-center gap-2 min-w-0 pr-1 py-1 -ml-1 pl-1 rounded-lg hover:bg-white/[0.04] text-left transition-[background-color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E]"
-                              >
+                          {/* Home Row — Fixed 3-Column Grid Across All States */}
+                          <div className="grid grid-cols-[minmax(0,1fr)_repeat(3,64px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,86px)] gap-1.5 items-center">
+                            <button
+                              type="button"
+                              onClick={() => onOpenExposure(game)}
+                              aria-label={`View ${isLockedGame ? 'revealed picks' : 'anonymized splits'} for ${game.away.name} at ${game.home.name}`}
+                              className="flex items-center justify-between gap-1.5 min-w-0 pr-1 py-0.5 text-left rounded hover:bg-[#1C1E24] transition-[background-color] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37]"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
                                 <TeamSportIcon
                                   league={game.league}
                                   teamName={game.home.fullName}
+                                  abbr={game.home.abbr}
                                   primaryColor={homePrimary}
                                   secondaryColor={homeSecondary}
-                                  size={24}
+                                  size={22}
                                 />
-                                <div className="min-w-0 leading-tight">
-                                  <div className="text-[14px] font-semibold truncate text-[#F4F7FB]">
-                                    {game.home.name}
-                                  </div>
-                                  <div className="text-[12px] font-mono text-[#8093B0] tabular-nums">
-                                    {game.home.record}
-                                  </div>
-                                </div>
-                              </button>
+                                {renderSafeTeamName(
+                                  game.home.name,
+                                  game.home.abbr,
+                                  game.home.fullName,
+                                  hasInlineScore,
+                                  !isLockedGame || homeLeads
+                                )}
+                              </div>
+                              {hasInlineScore && (
+                                <span className="relative inline-flex items-center justify-end min-w-[24px] px-1 rounded shrink-0">
+                                  {homeScoreDelta && (
+                                    <span
+                                      key={`home-hl-${homeScoreDelta.seq}`}
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute inset-0 rounded bg-[#D4AF37] animate-score-highlight"
+                                    />
+                                  )}
+                                  <span
+                                    key={homeScoreDelta ? `home-pop-${homeScoreDelta.seq}` : 'home-rest'}
+                                    className={`relative font-broadcast text-[19px] font-bold leading-none tabular-nums inline-block ${
+                                      homeScoreDelta ? 'animate-score-pop' : ''
+                                    } ${homeLeads ? 'text-[#F5F6F8]' : 'text-[#9A9EA8]'}`}
+                                  >
+                                    {typeof homeScore === 'number' ? homeScore : '--'}
+                                  </span>
+                                </span>
+                              )}
+                            </button>
 
-                              {renderOddsPill(
-                                'SPREAD',
-                                'HOME',
-                                formatSpread(game.odds.spread.homeLine),
-                                game.odds.spread.homeOdds
-                              )}
-                              {renderOddsPill(
-                                'MONEYLINE',
-                                'HOME',
-                                null,
-                                game.odds.moneyline.homeOdds
-                              )}
-                              {renderOddsPill(
-                                'TOTAL',
-                                'UNDER',
-                                `U ${game.odds.total.line}`,
-                                game.odds.total.underOdds
-                              )}
-                            </div>
+                            {renderPriceTile(
+                              'SPREAD',
+                              'HOME',
+                              formatSpread(game.odds.spread.homeLine),
+                              game.odds.spread.homeOdds
+                            )}
+                            {renderPriceTile(
+                              'TOTAL',
+                              'UNDER',
+                              `u${game.odds.total.line}`,
+                              game.odds.total.underOdds
+                            )}
+                            {renderPriceTile(
+                              'MONEYLINE',
+                              'HOME',
+                              null,
+                              game.odds.moneyline.homeOdds
+                            )}
                           </div>
+                        </div>
 
-                          <button
-                            type="button"
-                            onClick={() => onOpenExposure(game)}
-                            aria-label={`Open anonymized betting splits for ${game.away.name} at ${game.home.name}`}
-                            className="w-full px-3 py-2 bg-[#0A1221] hover:bg-[#132038] border-t border-[#1C2A44] space-y-1.5 text-left transition-[background-color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DFB94E]"
-                          >
-                            <div className="flex items-center justify-between gap-2 text-[12px]">
-                              <span className="font-mono text-[#A7B6CC] tabular-nums shrink-0">
+                        {/* Footer Strip: Live Beacon + Clock/Period + Status Badge + Splits/Exposure Trigger */}
+                        <button
+                          type="button"
+                          onClick={() => onOpenExposure(game)}
+                          aria-label={`Open ${isLockedGame ? 'field exposure' : 'anonymized splits'} for ${game.away.name} at ${game.home.name}`}
+                          className="w-full px-3 py-1 bg-[#101114] hover:bg-[#181A20] border-t border-[#20222A] flex items-center justify-between gap-2 text-[11px] tabular-nums text-left transition-[background-color] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#D4AF37]"
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {isLiveGame ? (
+                              <span className="inline-flex items-center gap-1.5 font-semibold text-[#22C55E] shrink-0">
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-live-beacon"
+                                  aria-hidden="true"
+                                />
+                                <span>{game.liveNote || 'Live'}</span>
+                              </span>
+                            ) : isFinalGame ? (
+                              <span className="font-semibold text-[#9A9EA8] shrink-0">
+                                {game.liveNote || 'Final'}
+                              </span>
+                            ) : (
+                              <span className="text-[#9A9EA8] shrink-0">
                                 {game.startTimeLabel}
                               </span>
-                              {openGameHeatByGame[game.id] &&
-                              openGameHeatByGame[game.id].totalChips > 0 ? (
-                                <span
-                                  className="font-mono text-[#A7B6CC] tabular-nums truncate"
-                                  title="Anonymous spread flow (no usernames)"
-                                >
-                                  <span className="text-[#38BDF8] font-semibold">
-                                    {openGameHeatByGame[game.id].spreadSplitPct}%
-                                  </span>{' '}
-                                  {game.away.abbr} · {formatCompactFlow(openGameHeatByGame[game.id].totalChips)} flow
-                                </span>
-                              ) : (
-                                <span className="font-mono text-[#8093B0] truncate">
-                                  No action yet
-                                </span>
-                              )}
-                              <span
-                                className={`inline-flex items-center gap-1 font-mono font-semibold shrink-0 ${
-                                  hasUserWager ? 'text-[#DFB94E]' : 'text-[#38BDF8]'
-                                }`}
-                              >
-                                <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>{hasUserWager ? 'Action · Splits' : 'Splits'}</span>
-                              </span>
-                            </div>
-                            {openGameHeatByGame[game.id] &&
-                              openGameHeatByGame[game.id].totalChips > 0 && (
-                              <div className="h-1 w-full rounded-full overflow-hidden flex bg-[#070B14]">
-                                <div
-                                  className="h-full bg-[#38BDF8]/90 transition-[width] duration-[220ms] ease-snappy"
-                                  style={{
-                                    width: `${openGameHeatByGame[game.id].spreadSplitPct}%`,
-                                  }}
-                                />
-                                <div
-                                  className="h-full bg-[#DFB94E]/85 transition-[width] duration-[220ms] ease-snappy"
-                                  style={{
-                                    width: `${Math.max(
-                                      0,
-                                      100 - openGameHeatByGame[game.id].spreadSplitPct
-                                    )}%`,
-                                  }}
-                                />
-                              </div>
                             )}
-                          </button>
-                        </article>
-                      );
-                    })}
-                  </div>
+
+                            {hasUserWager && (
+                              <span className="px-1.5 py-px rounded-[3px] bg-[#D4AF37]/[0.16] border border-[#D4AF37]/60 text-[10px] font-bold text-[#E5C158] leading-tight shrink-0">
+                                Active
+                              </span>
+                            )}
+
+                            {!isLockedGame && hasFlow && heat && (
+                              <span className="text-[#9A9EA8] truncate">
+                                · <strong className="text-[#F5F6F8]">{heat.spreadSplitPct}%</strong>{' '}
+                                {game.away.abbr} ({formatCompactFlow(heat.totalChips)})
+                              </span>
+                            )}
+                          </div>
+
+                          <span
+                            className={`inline-flex items-center gap-0.5 font-semibold shrink-0 ${
+                              isLockedGame || hasUserWager ? 'text-[#E5C158]' : 'text-[#9A9EA8]'
+                            }`}
+                          >
+                            <span>
+                              {isLockedGame
+                                ? `${exposedCount} revealed`
+                                : 'Splits'}
+                            </span>
+                            <ChevronRight className="w-3 h-3" aria-hidden="true" />
+                          </span>
+                        </button>
+                      </article>
+                    );
+                  })}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         )}
       </div>

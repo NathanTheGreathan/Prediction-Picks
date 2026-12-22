@@ -1,8 +1,7 @@
 import React from 'react';
 import {
-  AlertTriangle,
   ArrowLeft,
-  CheckCircle2,
+  Check,
   Flame,
   Receipt,
   Settings,
@@ -26,6 +25,8 @@ interface TopNavHeaderProps {
   isAuthenticated?: boolean;
   activeTab?: MainTab;
   betSlipCount?: number;
+  boardBadgeCount?: number;
+  liveGameCount?: number;
   onSelectTab?: (tab: MainTab) => void;
   onOpenSlip?: () => void;
   onGoBack: () => void;
@@ -52,6 +53,8 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
   isAuthenticated = true,
   activeTab = 'HUB',
   betSlipCount = 0,
+  boardBadgeCount = 0,
+  liveGameCount = 0,
   onSelectTab,
   onOpenSlip,
   onGoBack,
@@ -65,39 +68,40 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
     minDeployment > 0 ? Math.min(100, Math.round((totalWagered / minDeployment) * 100)) : 100;
 
   return (
-    <header className="sticky top-0 z-30 bg-[#0A101D]/92 backdrop-blur-md border-b border-[#1C2A44] shadow-[0_8px_24px_-16px_rgba(0,0,0,0.85)]">
-      {/* Primary Single-Line Navigation Row */}
-      <div className="max-w-[1180px] mx-auto px-3 lg:px-6 h-14 lg:h-[60px] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={onGoBack}
-            disabled={!canGoBack}
-            aria-label={canGoBack ? 'Go back' : 'Back (at home)'}
-            title={canGoBack ? 'Back' : 'At Hub'}
-            className="lg:hidden h-10 w-10 rounded-lg bg-[#111B2E] border border-[#1C2A44] text-[#D8E2F0] hover:border-[#DFB94E]/50 hover:text-[#DFB94E] disabled:opacity-30 disabled:hover:border-[#1C2A44] disabled:hover:text-[#D8E2F0] disabled:cursor-default flex items-center justify-center transition-[border-color,color,transform] duration-150 ease-snappy shrink-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E]"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          </button>
+    <header className="sticky top-0 z-30 bg-[#141519] border-b border-[#272932]">
+      {/* Razor-Thin Primary Utility Bar (48px) */}
+      <div className="max-w-[1180px] mx-auto px-3 lg:px-6 h-12 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0 h-full">
+          {canGoBack && (
+            <button
+              type="button"
+              onClick={onGoBack}
+              aria-label="Go back"
+              title="Back"
+              className="lg:hidden h-8 w-8 rounded-md bg-[#1C1E24] border border-[#272932] text-[#F5F6F8] hover:border-[#D4AF37] hover:text-[#E5C158] flex items-center justify-center transition-[border-color,color] duration-150 ease-snappy shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37]"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
 
           <button
             type="button"
             onClick={onGoHome}
             aria-label="Daily 20K Main Event Home"
             title="20K Royale"
-            className="h-10 px-1.5 rounded-lg inline-flex items-center gap-2.5 shrink-0 hover:bg-white/[0.04] transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E]"
+            className="h-9 pr-1 inline-flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] rounded-md"
           >
-            <BrandCrownLogo className="w-7 h-6 shrink-0" />
-            <span className="text-[17px] lg:text-[18px] font-extrabold tracking-[-0.03em] text-[#F4F7FB] leading-none">
-              20K <span className="text-[#DFB94E]">Royale</span>
+            <BrandCrownLogo className="w-6 h-5 shrink-0" />
+            <span className="font-broadcast text-[20px] font-bold tracking-[0.02em] text-[#F5F6F8] uppercase leading-none">
+              20K <span className="text-[#D4AF37]">Royale</span>
             </span>
           </button>
 
-          {/* Single-Line Desktop Navigation */}
+          {/* Underlined Desktop Primary Navigation */}
           {onSelectTab && (
             <nav
               aria-label="Primary navigation"
-              className="hidden lg:flex items-center gap-1 ml-6 pl-6 border-l border-[#1C2A44]"
+              className="hidden lg:flex items-stretch h-full ml-6 border-l border-[#272932] pl-4 gap-1"
             >
               {DESKTOP_TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -107,23 +111,24 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
                     type="button"
                     onClick={() => onSelectTab(tab.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative h-10 px-3.5 rounded-lg text-[14px] font-semibold transition-[color,background-color] duration-150 ease-snappy flex items-center gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E] ${
+                    className={`relative px-3.5 h-full text-[13px] font-semibold border-b-2 transition-[color,border-color] duration-150 ease-snappy inline-flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#D4AF37] ${
                       isActive
-                        ? 'text-[#F4F7FB] bg-white/[0.05]'
-                        : 'text-[#A7B6CC] hover:text-[#F4F7FB] hover:bg-white/[0.03]'
+                        ? 'border-[#D4AF37] text-[#F5F6F8]'
+                        : 'border-transparent text-[#9A9EA8] hover:text-[#F5F6F8]'
                     }`}
                   >
                     <span>{tab.label}</span>
-                    {tab.id === 'BOARD' && betSlipCount > 0 && (
-                      <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#DFB94E] text-[#070B14] font-mono text-[11px] font-bold tabular-nums inline-flex items-center justify-center">
-                        {betSlipCount}
-                      </span>
-                    )}
-                    {isActive && (
+                    {tab.id === 'BOARD' && boardBadgeCount > 0 && (
                       <span
-                        aria-hidden="true"
-                        className="absolute bottom-0 inset-x-3 h-[2px] rounded-full bg-[#DFB94E]"
-                      />
+                        title={liveGameCount > 0 ? `${liveGameCount} live games` : `${boardBadgeCount} games on slate`}
+                        className={`min-w-[18px] h-[18px] px-1 rounded-[4px] text-[10px] font-bold tabular-nums inline-flex items-center justify-center ${
+                          liveGameCount > 0
+                            ? 'bg-[#22C55E]/20 text-[#22C55E]'
+                            : 'bg-[#1C1E24] text-[#9A9EA8] border border-[#272932]'
+                        }`}
+                      >
+                        {boardBadgeCount}
+                      </span>
                     )}
                   </button>
                 );
@@ -137,25 +142,22 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             <button
               type="button"
               onClick={onOpenSlip}
-              className="hidden lg:inline-flex h-10 px-3.5 rounded-lg bg-[#DFB94E] hover:bg-[#EACA6B] text-[#070B14] font-bold text-[13px] items-center gap-2 transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EACA6B]"
+              className="hidden lg:inline-flex h-8 px-3 rounded-md bg-[#D4AF37] hover:bg-[#E5C158] text-[#0B0C0E] font-bold text-[12px] items-center gap-1.5 transition-[background-color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E5C158]"
             >
-              <Receipt className="w-4 h-4" aria-hidden="true" />
-              <span>Bet slip</span>
-              <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[#070B14]/15 tabular-nums">
-                {betSlipCount}
-              </span>
+              <Receipt className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="tabular-nums">Bet slip · {betSlipCount}</span>
             </button>
           )}
 
           {isAuthenticated ? (
             <div
-              className="h-10 px-3 rounded-lg bg-[#111B2E] border border-[#1C2A44] surface-inset-top flex items-center gap-1.5 font-mono tabular-nums whitespace-nowrap"
+              className="h-8 px-2.5 rounded-md bg-[#1C1E24] border border-[#272932] flex items-center gap-2 tabular-nums whitespace-nowrap"
               title={`Total stack: ${formatChips(totalStack)} · Available: ${formatChips(availableChips)} · Pending: ${formatChips(pendingChips)}`}
             >
-              <span className="text-[13px] font-bold text-[#F4F7FB]">
+              <span className="font-broadcast text-[17px] font-bold text-[#F5F6F8] leading-none">
                 {formatChips(totalStack)}
               </span>
-              <span className="text-[12px] font-medium text-[#A7B6CC]">
+              <span className="text-[11px] text-[#9A9EA8] leading-none">
                 chips
               </span>
             </div>
@@ -163,7 +165,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="h-10 px-3.5 rounded-lg bg-[#DFB94E] hover:bg-[#EACA6B] text-[#070B14] font-bold text-[13px] whitespace-nowrap transition-[background-color,transform] duration-150 ease-snappy active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EACA6B]"
+              className="h-8 px-3 rounded-md bg-[#D4AF37] hover:bg-[#E5C158] text-[#0B0C0E] font-bold text-[12px] whitespace-nowrap transition-[background-color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E5C158]"
             >
               Sign in
             </button>
@@ -174,26 +176,26 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             onClick={onOpenSimSheet}
             aria-label="Open league filters and tournament rules"
             title="Filters and rules"
-            className="h-10 w-10 rounded-lg bg-[#111B2E] border border-[#1C2A44] hover:border-[#DFB94E]/50 text-[#A7B6CC] hover:text-[#DFB94E] flex items-center justify-center transition-[border-color,color,transform] duration-150 ease-snappy active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB94E]"
+            className="h-8 w-8 rounded-md bg-[#1C1E24] border border-[#272932] hover:border-[#D4AF37] text-[#9A9EA8] hover:text-[#E5C158] flex items-center justify-center transition-[border-color,color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37]"
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* Slim 12K Minimum Deployment Status Strip */}
-      <div className="bg-[#09101E]/95 border-t border-[#1C2A44]/80">
-        <div className="max-w-[1180px] mx-auto px-3 lg:px-6 h-8 flex items-center gap-3 text-[12px] font-mono tabular-nums">
-          <div className="text-[#A7B6CC] whitespace-nowrap shrink-0 flex items-center gap-2">
+      {/* Slim Inline 12K Deployment Utility Strip (28px) */}
+      <div className="bg-[#0B0C0E] border-t border-[#272932]">
+        <div className="max-w-[1180px] mx-auto px-3 lg:px-6 h-7 flex items-center gap-2.5 text-[11px] tabular-nums">
+          <div className="text-[#9A9EA8] whitespace-nowrap shrink-0 flex items-center gap-1.5">
             <span>
-              <strong className="text-[#22C55E] font-semibold">
+              <strong className="text-[#F5F6F8] font-semibold">
                 {formatShortChips(availableChips)}
               </strong>{' '}
               avail
             </span>
-            <span className="text-[#314569]" aria-hidden="true">/</span>
+            <span className="text-[#3A3D4A]" aria-hidden="true">·</span>
             <span>
-              <strong className="text-[#38BDF8] font-semibold">
+              <strong className="text-[#F5F6F8] font-semibold">
                 {formatShortChips(pendingChips)}
               </strong>{' '}
               pend
@@ -206,41 +208,39 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
             aria-valuemin={0}
             aria-valuemax={minDeployment}
             aria-label={`Minimum ${formatChips(minDeployment)} chip deployment progress`}
-            className="h-1.5 flex-1 min-w-[48px] rounded-full bg-[#152238] border border-[#243658] overflow-hidden"
+            className="h-1 flex-1 min-w-[44px] bg-[#1C1E24] overflow-hidden"
           >
             <div
-              className={`h-full rounded-full transition-[width,background-color] duration-[220ms] ease-snappy ${
-                isCleared ? 'bg-[#22C55E]' : 'bg-[#FBBF24]'
+              className={`h-full transition-[width,background-color] duration-200 ease-snappy ${
+                isCleared ? 'bg-[#D4AF37]' : 'bg-[#9A9EA8]'
               }`}
               style={{ width: `${progressPct}%` }}
             />
           </div>
 
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 font-semibold">
             {burnedChips > 0 ? (
               <>
-                <Flame className="w-3.5 h-3.5 text-[#F87171]" aria-hidden="true" />
-                <span className="text-[#F87171] font-semibold">
-                  -{formatShortChips(burnedChips)} burned
+                <Flame className="w-3 h-3 text-[#EF4444]" aria-hidden="true" />
+                <span className="text-[#EF4444]">
+                  -{formatShortChips(burnedChips)} burn
                 </span>
               </>
             ) : isCleared ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
-                <span className="text-[#22C55E] font-semibold">
+                <Check className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
+                <span className="text-[#E5C158]">
                   {formatShortChips(minDeployment)} cleared
                 </span>
               </>
             ) : (
-              <>
-                <AlertTriangle className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
-                <span
-                  className="text-[#FBBF24] font-semibold"
-                  title={`${formatChips(shortfall)} chips short of ${formatChips(minDeployment)} minimum`}
-                >
-                  {formatShortChips(totalWagered)}/{formatShortChips(minDeployment)} min
-                </span>
-              </>
+              <span
+                className="text-[#9A9EA8]"
+                title={`${formatChips(shortfall)} chips short of ${formatChips(minDeployment)} minimum`}
+              >
+                <strong className="text-[#F5F6F8]">{formatShortChips(totalWagered)}</strong> /{' '}
+                {formatShortChips(minDeployment)} min
+              </span>
             )}
           </span>
         </div>

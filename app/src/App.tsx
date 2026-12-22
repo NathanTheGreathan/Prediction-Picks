@@ -444,7 +444,7 @@ export default function App() {
     }
     setLoading(true);
     try {
-      const { data: openContest } = await supabase
+      const { data: openContest, error: openContestError } = await supabase
         .from('contests')
         .select('*')
         .eq('status', 'OPEN')
@@ -452,16 +452,23 @@ export default function App() {
         .limit(1)
         .maybeSingle();
 
+      if (openContestError) {
+        showFeedback(`Could not load tournament: ${openContestError.message}`, 'warning');
+      }
+
       let activeContest = (openContest as DbContest | null) ?? null;
 
-      if (!activeContest) {
-        const { data: latestContest } = await supabase
+      if (!activeContest && !openContestError) {
+        const { data: latestContest, error: latestContestError } = await supabase
           .from('contests')
           .select('*')
           .in('status', ['LOCKED', 'SETTLED', 'UPCOMING'])
           .order('slate_date', { ascending: false })
           .limit(1)
           .maybeSingle();
+        if (latestContestError) {
+          showFeedback(`Could not load tournament: ${latestContestError.message}`, 'warning');
+        }
         activeContest = (latestContest as DbContest | null) ?? null;
       }
 
@@ -531,25 +538,62 @@ export default function App() {
       )
       .subscribe();
 
+    let boardDebounceTimer: number | null = null;
+    let boardFetchInFlight = false;
+    let boardFetchPending = false;
+    let boardDisposed = false;
+
+    const runBoardRefresh = async () => {
+      if (boardDisposed) return;
+      if (boardFetchInFlight) {
+        boardFetchPending = true;
+        return;
+      }
+      boardFetchInFlight = true;
+      try {
+        await fetchGamesBoard(contest);
+      } finally {
+        boardFetchInFlight = false;
+        if (boardFetchPending && !boardDisposed) {
+          boardFetchPending = false;
+          boardDebounceTimer = window.setTimeout(() => {
+            boardDebounceTimer = null;
+            void runBoardRefresh();
+          }, 2500);
+        }
+      }
+    };
+
+    const scheduleBoardRefresh = () => {
+      if (boardDisposed) return;
+      if (boardDebounceTimer !== null) {
+        window.clearTimeout(boardDebounceTimer);
+      }
+      boardDebounceTimer = window.setTimeout(() => {
+        boardDebounceTimer = null;
+        void runBoardRefresh();
+      }, 2500);
+    };
+
     const boardChannel = supabase
       .channel(`board-updates-${contest.id}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'odds_current_games' },
-        () => {
-          fetchGamesBoard(contest);
-        }
+        scheduleBoardRefresh
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'game_scores' },
-        () => {
-          fetchGamesBoard(contest);
-        }
+        scheduleBoardRefresh
       )
       .subscribe();
 
     return () => {
+      boardDisposed = true;
+      if (boardDebounceTimer !== null) {
+        window.clearTimeout(boardDebounceTimer);
+      }
       supabase.removeChannel(feedChannel);
       supabase.removeChannel(boardChannel);
     };

@@ -427,7 +427,7 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
               aria-hidden="true"
             />
             <h2 className="text-[13px] font-bold text-[#F5F6F8] truncate">
-              Anonymous tape
+              Ticker Tape
             </h2>
           </div>
 

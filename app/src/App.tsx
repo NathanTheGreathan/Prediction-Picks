@@ -1433,7 +1433,7 @@ export default function App() {
                       aria-hidden="true"
                     />
                     <h2 className="text-[13px] font-semibold text-[#F5F6F8] truncate">
-                      Anonymous tape
+                      Ticker Tape
                     </h2>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

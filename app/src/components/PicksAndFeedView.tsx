@@ -197,20 +197,7 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
               : 'border-transparent text-[#9A9EA8] hover:text-[#F5F6F8]'
           }`}
         >
-          My slip ({activePicks.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subTab === 'FEED'}
-          onClick={() => setSubTab('FEED')}
-          className={`h-10 px-2 text-[13px] font-semibold border-b-2 transition-[color,border-color] duration-150 ease-snappy whitespace-nowrap ${
-            subTab === 'FEED'
-              ? 'border-[#D4AF37] text-[#F5F6F8]'
-              : 'border-transparent text-[#9A9EA8] hover:text-[#F5F6F8]'
-          }`}
-        >
-          Order flow
+          My Slips ({activePicks.length})
         </button>
         <button
           type="button"
@@ -224,6 +211,19 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
           }`}
         >
           Settled ({settledPicks.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === 'FEED'}
+          onClick={() => setSubTab('FEED')}
+          className={`h-10 px-2 text-[13px] font-semibold border-b-2 transition-[color,border-color] duration-150 ease-snappy whitespace-nowrap ${
+            subTab === 'FEED'
+              ? 'border-[#D4AF37] text-[#F5F6F8]'
+              : 'border-transparent text-[#9A9EA8] hover:text-[#F5F6F8]'
+          }`}
+        >
+          Order Flow
         </button>
       </div>
 
@@ -387,7 +387,7 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
                 />
                 <div>
                   <h2 className="text-[13px] font-bold text-[#F5F6F8] leading-tight">
-                    Anonymous live tape
+                    Ticker Tape
                   </h2>
                   <div className="text-[11px] text-[#9A9EA8]">
                     Zero usernames · Real-time order flow

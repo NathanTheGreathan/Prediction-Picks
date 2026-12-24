@@ -516,36 +516,20 @@ export default function App() {
     loadAll();
   }, [loadAll]);
 
-  // ── 4) Realtime Subscription: Anonymous Live Bet Feed ──
+  // ── 4) Realtime Subscription: Anonymous Live Bet Feed & Row-Level Board Patching ──
   useEffect(() => {
     if (!isSupabaseConfigured || !contest?.id) return;
 
-    const feedChannel = supabase
-      .channel(`bet-feed-${contest.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'bet_feed_events',
-          filter: `contest_id=eq.${contest.id}`,
-        },
-        (payload) => {
-          if (isFeedPausedRef.current) return;
-          const next = mapFeedEventToLiveFeedEntry(payload.new as DbBetFeedEvent);
-          setLiveFeed((prev) => {
-            if (prev.some((e) => e.id === next.id)) return prev;
-            return [next, ...prev].slice(0, 40);
-          });
-        }
-      )
-      .subscribe();
-
+    const HIDDEN_DISCONNECT_MS = 5 * 60 * 1000;
     let boardDebounceTimer: number | null = null;
+    let hiddenDisconnectTimer: number | null = null;
     let boardDisposed = false;
+    let realtimePausedForHidden = false;
+    let feedChannel: ReturnType<typeof supabase.channel> | null = null;
+    let boardChannel: ReturnType<typeof supabase.channel> | null = null;
     const vigPct = Number(contest.vig_pct ?? 0.024);
 
-    // Fallback refresh only for newly inserted games on today's slate or tab resume
+    // Fallback refresh only for newly inserted games on today's slate
     const scheduleFullBoardRefresh = () => {
       if (boardDisposed || document.hidden) return;
       if (boardDebounceTimer !== null) {
@@ -559,58 +543,125 @@ export default function App() {
       }, 2500);
     };
 
-    const handleVisibilityChange = () => {
-      if (!document.hidden && !boardDisposed) {
-        void fetchGamesBoard(contest);
+    const subscribeChannels = () => {
+      if (boardDisposed || feedChannel || boardChannel) return;
+
+      feedChannel = supabase
+        .channel(`bet-feed-${contest.id}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'bet_feed_events',
+            filter: `contest_id=eq.${contest.id}`,
+          },
+          (payload) => {
+            if (isFeedPausedRef.current) return;
+            const next = mapFeedEventToLiveFeedEntry(payload.new as DbBetFeedEvent);
+            setLiveFeed((prev) => {
+              if (prev.some((e) => e.id === next.id)) return prev;
+              return [next, ...prev].slice(0, 40);
+            });
+          }
+        )
+        .subscribe();
+
+      // Row-level Realtime patching: apply payload.new directly in memory (0 extra GET queries)
+      boardChannel = supabase
+        .channel(`board-updates-${contest.id}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'odds_current_games' },
+          (payload) => {
+            const row = payload.new as Record<string, unknown> | undefined;
+            const eventId = typeof row?.event_id === 'string' ? row.event_id : null;
+            if (!row || !eventId) return;
+
+            if (payload.eventType === 'INSERT') {
+              if (row.slate_date === contest.slate_date) {
+                scheduleFullBoardRefresh();
+              }
+              return;
+            }
+
+            setGames((prev) => {
+              const idx = prev.findIndex((g) => g.id === eventId);
+              if (idx === -1) return prev;
+              const next = [...prev];
+              next[idx] = patchGameWithOddsRow(prev[idx], row, vigPct);
+              return next;
+            });
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'game_scores' },
+          (payload) => {
+            const row = payload.new as Record<string, unknown> | undefined;
+            const eventId = typeof row?.event_id === 'string' ? row.event_id : null;
+            if (!row || !eventId) return;
+
+            setGames((prev) => {
+              const idx = prev.findIndex((g) => g.id === eventId);
+              if (idx === -1) return prev;
+              const next = [...prev];
+              next[idx] = patchGameWithScoreRow(prev[idx], row);
+              return next;
+            });
+          }
+        )
+        .subscribe();
+    };
+
+    const unsubscribeChannels = () => {
+      if (feedChannel) {
+        supabase.removeChannel(feedChannel);
+        feedChannel = null;
+      }
+      if (boardChannel) {
+        supabase.removeChannel(boardChannel);
+        boardChannel = null;
       }
     };
+
+    const scheduleHiddenDisconnect = () => {
+      if (hiddenDisconnectTimer !== null || realtimePausedForHidden) return;
+      hiddenDisconnectTimer = window.setTimeout(() => {
+        hiddenDisconnectTimer = null;
+        if (!boardDisposed && document.hidden) {
+          realtimePausedForHidden = true;
+          unsubscribeChannels();
+        }
+      }, HIDDEN_DISCONNECT_MS);
+    };
+
+    const handleVisibilityChange = () => {
+      if (boardDisposed) return;
+
+      if (document.hidden) {
+        scheduleHiddenDisconnect();
+        return;
+      }
+
+      if (hiddenDisconnectTimer !== null) {
+        window.clearTimeout(hiddenDisconnectTimer);
+        hiddenDisconnectTimer = null;
+      }
+
+      if (realtimePausedForHidden) {
+        realtimePausedForHidden = false;
+        subscribeChannels();
+        void fetchGamesBoard(contest);
+        void fetchFeed(contest.id);
+      }
+    };
+
+    subscribeChannels();
+    if (document.hidden) {
+      scheduleHiddenDisconnect();
+    }
     document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    // Row-level Realtime patching: apply payload.new directly in memory (0 extra GET queries)
-    const boardChannel = supabase
-      .channel(`board-updates-${contest.id}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'odds_current_games' },
-        (payload) => {
-          const row = payload.new as Record<string, unknown> | undefined;
-          const eventId = typeof row?.event_id === 'string' ? row.event_id : null;
-          if (!row || !eventId) return;
-
-          if (payload.eventType === 'INSERT') {
-            if (row.slate_date === contest.slate_date) {
-              scheduleFullBoardRefresh();
-            }
-            return;
-          }
-
-          setGames((prev) => {
-            const idx = prev.findIndex((g) => g.id === eventId);
-            if (idx === -1) return prev;
-            const next = [...prev];
-            next[idx] = patchGameWithOddsRow(prev[idx], row, vigPct);
-            return next;
-          });
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'game_scores' },
-        (payload) => {
-          const row = payload.new as Record<string, unknown> | undefined;
-          const eventId = typeof row?.event_id === 'string' ? row.event_id : null;
-          if (!row || !eventId) return;
-
-          setGames((prev) => {
-            const idx = prev.findIndex((g) => g.id === eventId);
-            if (idx === -1) return prev;
-            const next = [...prev];
-            next[idx] = patchGameWithScoreRow(prev[idx], row);
-            return next;
-          });
-        }
-      )
-      .subscribe();
 
     return () => {
       boardDisposed = true;
@@ -618,10 +669,12 @@ export default function App() {
       if (boardDebounceTimer !== null) {
         window.clearTimeout(boardDebounceTimer);
       }
-      supabase.removeChannel(feedChannel);
-      supabase.removeChannel(boardChannel);
+      if (hiddenDisconnectTimer !== null) {
+        window.clearTimeout(hiddenDisconnectTimer);
+      }
+      unsubscribeChannels();
     };
-  }, [contest, fetchGamesBoard]);
+  }, [contest, fetchFeed, fetchGamesBoard]);
 
   // ── 5) Fetch Field Exposure & Revealed Picks when Opening a Locked Game ──
   useEffect(() => {

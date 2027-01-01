@@ -1443,21 +1443,12 @@ export default function App() {
                 )}
 
                 {activeTab === 'LEADERBOARD' && (
-                  leaderboard.length > 0 ? (
-                    <LeaderboardView
-                      leaderboard={leaderboard}
-                      pastResults={pastResults}
-                      isSettled={isSettled}
-                      entryFeeCents={contest?.entry_fee_cents ?? 0}
-                    />
-                  ) : (
-                    <div className="bg-[#141519] border-y lg:border border-[#272932] lg:rounded-md p-8 text-center space-y-1.5">
-                      <p className="text-[14px] font-semibold text-[#F5F6F8]">No entries yet</p>
-                      <p className="text-[12px] text-[#9A9EA8]">
-                        Enter today’s free-to-play slate to claim your 20,000-chip stack.
-                      </p>
-                    </div>
-                  )
+                  <LeaderboardView
+                    leaderboard={leaderboard}
+                    pastResults={pastResults}
+                    isSettled={isSettled}
+                    entryFeeCents={contest?.entry_fee_cents ?? 0}
+                  />
                 )}
               </>
             )}

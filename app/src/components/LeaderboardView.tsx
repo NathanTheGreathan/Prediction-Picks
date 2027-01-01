@@ -186,10 +186,16 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                           <div className="text-right">
                             <div
                               className={`font-broadcast text-[18px] font-bold leading-none ${
-                                cashed || contest.userRank === 1 ? 'text-[#E5C158]' : 'text-[#F5F6F8]'
+                                contest.userRank === 0
+                                  ? 'text-[#9A9EA8]'
+                                  : cashed || contest.userRank === 1
+                                  ? 'text-[#E5C158]'
+                                  : 'text-[#F5F6F8]'
                               }`}
                             >
-                              {!isPastFree
+                              {contest.userRank === 0
+                                ? '--'
+                                : !isPastFree
                                 ? cashed
                                   ? formatUsd(contest.userPayout)
                                   : '$0'
@@ -208,22 +214,33 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] tabular-nums text-[#9A9EA8]">
-                        <span>
-                          Stack <strong className="text-[#F5F6F8]">{formatChips(contest.userFinalStack)}</strong>{' '}
-                          <span className={netFromStart >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}>
-                            ({formatSignedChips(netFromStart)})
-                          </span>
-                        </span>
-                        <span>
-                          {contest.userRecord}
-                          {contest.userBurnedChips > 0 && (
-                            <span className="ml-1.5 text-[#EF4444] font-semibold">
-                              -{formatShortChips(contest.userBurnedChips)} burn
+                      {contest.userRank > 0 ? (
+                        <div className="flex items-center justify-between text-[11px] tabular-nums text-[#9A9EA8]">
+                          <span>
+                            Stack <strong className="text-[#F5F6F8]">{formatChips(contest.userFinalStack)}</strong>{' '}
+                            <span className={netFromStart >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}>
+                              ({formatSignedChips(netFromStart)})
                             </span>
-                          )}
-                        </span>
-                      </div>
+                          </span>
+                          <span>
+                            {contest.userRecord}
+                            {contest.userBurnedChips > 0 && (
+                              <span className="ml-1.5 text-[#EF4444] font-semibold">
+                                -{formatShortChips(contest.userBurnedChips)} burn
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      ) : contest.topStandings[0] ? (
+                        <div className="flex items-center justify-between text-[11px] tabular-nums text-[#9A9EA8]">
+                          <span>
+                            1st <strong className="text-[#E5C158]">{contest.topStandings[0].handle}</strong>
+                          </span>
+                          <span className="text-[#F5F6F8] font-semibold">
+                            {formatChips(contest.topStandings[0].finalStack)} chips
+                          </span>
+                        </div>
+                      ) : null}
                     </button>
 
                     {isExpanded && (
@@ -287,6 +304,13 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               })}
             </div>
           )}
+        </div>
+      ) : leaderboard.length === 0 || !userRow || !leaderRow ? (
+        <div className="p-8 text-center space-y-1.5">
+          <p className="text-[14px] font-semibold text-[#F5F6F8]">No entries yet</p>
+          <p className="text-[12px] text-[#9A9EA8]">
+            Enter today’s {isFreeToPlay ? 'free-to-play ' : ''}slate to claim your 20,000-chip stack.
+          </p>
         </div>
       ) : (
         <div>

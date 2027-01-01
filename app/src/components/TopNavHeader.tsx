@@ -72,17 +72,20 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
       {/* Razor-Thin Primary Utility Bar (48px) */}
       <div className="max-w-[1180px] mx-auto px-3 lg:px-6 h-12 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0 h-full">
-          {canGoBack && (
-            <button
-              type="button"
-              onClick={onGoBack}
-              aria-label="Go back"
-              title="Back"
-              className="lg:hidden h-8 w-8 rounded-md bg-[#1C1E24] border border-[#272932] text-[#F5F6F8] hover:border-[#D4AF37] hover:text-[#E5C158] flex items-center justify-center transition-[border-color,color] duration-150 ease-snappy shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37]"
-            >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onGoBack}
+            disabled={!canGoBack}
+            aria-label="Go back"
+            title={canGoBack ? 'Back' : 'No previous screen'}
+            className={`lg:hidden h-8 w-8 rounded-md border flex items-center justify-center transition-[border-color,color,background-color] duration-150 ease-snappy shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] ${
+              canGoBack
+                ? 'bg-[#1C1E24] border-[#272932] text-[#F5F6F8] hover:border-[#D4AF37] hover:text-[#E5C158]'
+                : 'bg-[#121317] border-[#20222A] text-[#4E515B] cursor-not-allowed'
+            }`}
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          </button>
 
           <button
             type="button"

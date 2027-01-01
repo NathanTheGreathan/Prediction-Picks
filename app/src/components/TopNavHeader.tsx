@@ -87,21 +87,18 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           <button
             type="button"
             onClick={onGoHome}
-            aria-label="Daily 20K Main Event Home"
-            title="20K Royale"
-            className="h-9 pr-1 inline-flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] rounded-md"
+            aria-label="Pick Royale Home"
+            title="Pick Royale"
+            className="h-9 w-9 inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] rounded-md"
           >
-            <BrandCrownLogo className="w-6 h-5 shrink-0" />
-            <span className="font-broadcast text-[20px] font-bold tracking-[0.02em] text-[#F5F6F8] uppercase leading-none">
-              20K <span className="text-[#D4AF37]">Royale</span>
-            </span>
+            <BrandCrownLogo className="w-7 h-7 shrink-0" />
           </button>
 
           {/* Underlined Desktop Primary Navigation */}
           {onSelectTab && (
             <nav
               aria-label="Primary navigation"
-              className="hidden lg:flex items-stretch h-full ml-6 border-l border-[#272932] pl-4 gap-1"
+              className="hidden lg:flex items-stretch h-full ml-2 border-l border-[#272932] pl-4 gap-1"
             >
               {DESKTOP_TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -145,7 +142,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
               className="hidden lg:inline-flex h-8 px-3 rounded-md bg-[#D4AF37] hover:bg-[#E5C158] text-[#0B0C0E] font-bold text-[12px] items-center gap-1.5 transition-[background-color] duration-150 ease-snappy focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E5C158]"
             >
               <Receipt className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="tabular-nums">Bet slip · {betSlipCount}</span>
+              <span className="tabular-nums">Pick slip · {betSlipCount}</span>
             </button>
           )}
 

@@ -357,7 +357,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                         (!isLockedGame && !marketOpen && !isThisPlacedSide);
 
                       const lockReason = isHedgeBlocked
-                        ? 'Locked — anti-hedging rule'
+                        ? 'Locked — one side per market'
                         : isLockedGame
                         ? 'Locked at tip'
                         : 'Suspended';
@@ -367,7 +367,7 @@ export const SportsbookBoard: React.FC<SportsbookBoardProps> = ({
                       const tileLabel = showPadlock
                         ? lockReason
                         : isThisPlacedSide
-                        ? `Final wager: ${formatShortChips(placedOnMarket!.stake)}`
+                        ? `Locked pick: ${formatShortChips(placedOnMarket!.stake)}`
                         : topLine
                         ? `${topLine} at ${formatAmericanOdds(odds)}`
                         : formatAmericanOdds(odds);

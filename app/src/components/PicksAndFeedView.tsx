@@ -139,7 +139,7 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
 
         <div className="pt-2 border-t border-[#20222A] grid grid-cols-3 gap-2 text-[12px]">
           <div>
-            <div className="text-[11px] text-[#9A9EA8]">Risk</div>
+            <div className="text-[11px] text-[#9A9EA8]">Chips</div>
             <div className="font-semibold text-[#F5F6F8]">{formatChips(pick.stake)}</div>
           </div>
           <div className="text-center">
@@ -165,7 +165,7 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
             )}
           </div>
           <div className="text-right">
-            <div className="text-[11px] text-[#9A9EA8]">Payout</div>
+            <div className="text-[11px] text-[#9A9EA8]">Return</div>
             <div className="font-semibold text-[#D2D5DD]">
               {formatChips(pick.totalPayout)}
             </div>
@@ -177,7 +177,7 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
 
   return (
     <section
-      aria-label="My slip and anonymous order flow"
+      aria-label="My slips and live order flow"
       className="bg-[#141519] border-b lg:border border-[#272932] lg:rounded-md overflow-hidden"
     >
       {/* Underlined 3-Tab Switcher */}
@@ -243,16 +243,16 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
 
           {activePicks.length === 0 ? (
             <div className="p-8 text-center space-y-3">
-              <p className="text-[14px] font-semibold text-[#F5F6F8]">No active wagers</p>
+              <p className="text-[14px] font-semibold text-[#F5F6F8]">No active picks</p>
               <p className="text-[12px] text-[#9A9EA8]">
-                Place final pregame wagers on the Board to meet the 12,000 minimum.
+                Lock pregame picks on the Board to clear the 12,000 minimum.
               </p>
               <button
                 type="button"
                 onClick={onGoToBoard}
                 className="h-9 px-4 text-[12px] font-bold rounded-md bg-[#D4AF37] text-[#0B0C0E] hover:bg-[#E5C158] transition-[background-color] duration-150"
               >
-                Browse lines
+                Browse slate
               </button>
             </div>
           ) : (
@@ -407,13 +407,13 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
 
             <div className="px-3.5 py-1.5 bg-[#0B0C0E] border-b border-[#272932] flex items-center justify-between text-[11px] font-semibold text-[#9A9EA8]">
               <span>Game · Side · Time</span>
-              <span>Chips · Odds</span>
+              <span>Chips · Price</span>
             </div>
 
             <div className="divide-y divide-[#272932] max-h-[54vh] overflow-y-auto">
               {liveFeed.length === 0 ? (
                 <div className="px-4 py-8 text-center text-[12px] text-[#9A9EA8]">
-                  No wagers hit the tape yet for today’s slate.
+                  No picks have hit the tape yet for today’s slate.
                 </div>
               ) : (
                 liveFeed.map((entry) => (
@@ -458,9 +458,9 @@ export const PicksAndFeedView: React.FC<PicksAndFeedViewProps> = ({
         <div>
           {settledPicks.length === 0 ? (
             <div className="p-8 text-center space-y-1.5">
-              <p className="text-[14px] font-semibold text-[#F5F6F8]">No settled wagers yet</p>
+              <p className="text-[14px] font-semibold text-[#F5F6F8]">No settled picks yet</p>
               <p className="text-[12px] text-[#9A9EA8]">
-                Settled wagers appear here automatically once games go final.
+                Settled picks appear here automatically once games go final.
               </p>
             </div>
           ) : (

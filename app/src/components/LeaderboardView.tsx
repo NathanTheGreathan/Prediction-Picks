@@ -36,7 +36,7 @@ interface LeaderboardViewProps {
 const SORT_OPTIONS: Array<{ id: LeaderboardSort; label: string }> = [
   { id: 'RANK', label: 'Stack' },
   { id: 'MAX', label: 'Max' },
-  { id: 'WAGERED', label: 'Wagered' },
+  { id: 'WAGERED', label: 'Deployed' },
   { id: 'WIN_PCT', label: 'Win %' },
 ];
 
@@ -484,7 +484,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                           )}
                         </div>
                         <div className="flex items-center gap-1.5 text-[11px] text-[#9A9EA8] truncate">
-                          <span>{formatShortChips(player.totalWagered)} bet</span>
+                          <span>{formatShortChips(player.totalWagered)} used</span>
                           <span aria-hidden="true">·</span>
                           {player.burnedChips > 0 ? (
                             <span className="inline-flex items-center gap-0.5 text-[#EF4444] font-semibold">

@@ -1,0 +1,21 @@
+{
+  "name": "Pick Royale",
+  "short_name": "Pick Royale",
+  "description": "Peer-to-peer daily sports pick tournament with 20,000 starting chips, 1k to 3k static pick sizing, and tip-off reveals.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0C0E",
+  "theme_color": "#0B0C0E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

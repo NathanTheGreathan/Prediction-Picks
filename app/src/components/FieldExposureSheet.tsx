@@ -172,7 +172,7 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
       }`}
       role="dialog"
       aria-modal="true"
-      aria-label={`Betting splits for ${displayedGame.away.name} at ${displayedGame.home.name}`}
+      aria-label={`Field splits for ${displayedGame.away.name} at ${displayedGame.home.name}`}
       onClick={onClose}
     >
       <section
@@ -301,7 +301,7 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
               {userPicksOnGame.length > 0 && (
                 <div>
                   <div className="px-4 py-2 bg-[#0B0C0E] border-b border-[#272932] text-[11px] font-semibold text-[#E5C158]">
-                    Your final action
+                    Your locked picks
                   </div>
                   <div className="divide-y divide-[#272932]">
                     {userPicksOnGame.map((pick) => (
@@ -330,7 +330,7 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
               )}
 
               <div className="px-4 py-3 bg-[#0B0C0E] text-[11px] text-[#9A9EA8] leading-relaxed">
-                Opponent identities and individual tickets stay hidden until tip-off. Splits above aggregate anonymized order flow across Spread, Total, and Moneyline.
+                Opponent identities and individual picks stay hidden until tip-off. Splits above aggregate anonymized chip flow across Spread, Total, and Moneyline.
               </div>
             </>
           ) : (
@@ -347,13 +347,13 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
                         <div className="flex items-center justify-between text-[12px]">
                           <span className="font-semibold text-[#F5F6F8]">{market.title}</span>
                           <span className="text-[11px] text-[#9A9EA8] tabular-nums">
-                            {market.totalEntries} bets · {formatChips(market.totalChips)}
+                            {market.totalEntries} picks · {formatChips(market.totalChips)}
                           </span>
                         </div>
 
                         {market.totalEntries === 0 ? (
                           <div className="text-[11px] text-[#6E727D]">
-                            No wagers placed on this market.
+                            No picks locked on this market.
                           </div>
                         ) : (
                           <>
@@ -435,7 +435,7 @@ export const FieldExposureSheet: React.FC<FieldExposureSheetProps> = ({
                       <tr className="bg-[#101114] border-b border-[#272932] text-[11px] text-[#9A9EA8]">
                         <th className="py-2 px-3 font-semibold">Player</th>
                         <th className="py-2 px-2 font-semibold">Side</th>
-                        <th className="py-2 px-2 font-semibold text-right">Odds</th>
+                        <th className="py-2 px-2 font-semibold text-right">Price</th>
                         <th className="py-2 px-3 font-semibold text-right">Chips</th>
                       </tr>
                     </thead>

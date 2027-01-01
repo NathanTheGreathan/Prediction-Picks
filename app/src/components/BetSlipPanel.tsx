@@ -152,7 +152,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
             <span>{marketDetailText}</span>
             {item.oddsUpdated && (
               <span className="px-1.5 py-0.5 rounded bg-[#D4AF37]/[0.14] border border-[#D4AF37] text-[#E5C158] text-[10px] font-semibold">
-                Odds updated
+                Line updated
               </span>
             )}
           </div>
@@ -177,7 +177,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
       {/* Crisp Rectangular Quick Stake Presets (1k / 2k / 3k) */}
       <div
         role="radiogroup"
-        aria-label={`Quick stake presets for ${item.selectionTitle}`}
+        aria-label={`Quick chip presets for ${item.selectionTitle}`}
         className="grid grid-cols-3 gap-1.5"
       >
         {QUICK_STAKES.map((preset) => {
@@ -213,7 +213,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
             onUpdateStake(item.key, Math.max(MIN_STAKE, item.stake - STAKE_STEP))
           }
           disabled={!canDecrement}
-          aria-label="Decrease wager by 500 chips"
+          aria-label="Decrease pick by 500 chips"
           className="h-10 px-3 rounded-md border border-[#272932] bg-[#1C1E24] hover:border-[#3A3D4A] text-[#F5F6F8] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-1 text-[12px] font-semibold tabular-nums transition-[border-color,scale] duration-[130ms] ease-snappy active:scale-[0.97]"
         >
           <Minus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -224,7 +224,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
           <input
             type="text"
             inputMode="numeric"
-            aria-label={`Wager chips for ${item.selectionTitle}`}
+            aria-label={`Pick chips for ${item.selectionTitle}`}
             value={isEditing ? draftValue : formatChips(item.stake)}
             onFocus={() => {
               setIsEditing(true);
@@ -254,7 +254,7 @@ const WagerCard: React.FC<WagerCardProps> = ({
             onUpdateStake(item.key, Math.min(maxWager, item.stake + STAKE_STEP))
           }
           disabled={!canIncrement}
-          aria-label="Increase wager by 500 chips"
+          aria-label="Increase pick by 500 chips"
           className="h-10 px-3 rounded-md border border-[#272932] bg-[#1C1E24] hover:border-[#3A3D4A] text-[#F5F6F8] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center gap-1 text-[12px] font-semibold tabular-nums transition-[border-color,scale] duration-[130ms] ease-snappy active:scale-[0.97]"
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -358,11 +358,11 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
       }`}
       role="dialog"
       aria-modal="true"
-      aria-label="Bet slip"
+      aria-label="Pick slip"
       onClick={onClose}
     >
       <section
-        aria-label="Bet slip drawer"
+        aria-label="Pick slip drawer"
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-[430px] lg:max-w-[400px] bg-[#141519] border-t lg:border-t-0 lg:border-l border-[#272932] rounded-t-xl lg:rounded-none flex flex-col max-h-[88vh] lg:max-h-none lg:h-full transition-transform duration-[260ms] ease-spring will-change-transform ${
           isVisible
@@ -376,7 +376,7 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
             <span className="min-w-[20px] h-5 px-1.5 rounded-[4px] bg-[#D4AF37] text-[#0B0C0E] text-[11px] font-bold flex items-center justify-center tabular-nums">
               {displayedItems.length}
             </span>
-            <h2 className="text-[15px] font-bold text-[#F5F6F8]">Bet slip</h2>
+            <h2 className="text-[15px] font-bold text-[#F5F6F8]">Pick slip</h2>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -386,7 +386,7 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close bet slip"
+              aria-label="Close pick slip"
               className="h-8 w-8 -mr-1 rounded-md flex items-center justify-center text-[#9A9EA8] hover:text-[#F5F6F8] hover:bg-[#1C1E24] transition-[color,background-color] duration-150"
             >
               <X className="w-4 h-4" />
@@ -444,8 +444,10 @@ export const BetSlipPanel: React.FC<BetSlipPanelProps> = ({
           >
             <span className="tabular-nums">
               {submitting
-                ? 'Placing wager...'
-                : `Place wager · ${formatChips(totalStake)} chips`}
+                ? displayedItems.length > 1
+                  ? 'Locking picks...'
+                  : 'Locking pick...'
+                : `${displayedItems.length > 1 ? 'Lock picks' : 'Lock pick'} · ${formatChips(totalStake)} chips`}
             </span>
           </button>
 

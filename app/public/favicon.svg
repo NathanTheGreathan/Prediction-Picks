@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="gl" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCE79C" />
+      <stop offset="48%" stop-color="#E5C158" />
+      <stop offset="100%" stop-color="#B88E1D" />
+    </linearGradient>
+    <linearGradient id="gm" x1="18" y1="18" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8C75A" />
+      <stop offset="55%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#8F6B10" />
+    </linearGradient>
+    <linearGradient id="gd" x1="46" y1="20" x2="20" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C89F27" />
+      <stop offset="100%" stop-color="#7A5A0B" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0B0C0E" />
+  <rect x="1" y="1" width="62" height="62" rx="13" stroke="#272932" stroke-width="1.5" />
+  <g transform="translate(21 15) rotate(-25) translate(-21 -15)">
+    <path d="M9 11L15 21H20L17 15L9 11Z" fill="url(#gl)" />
+    <path d="M21 5L16.5 16.5L15 21H21V5Z" fill="url(#gl)" />
+    <path d="M21 5V21H27L25.5 16.5L21 5Z" fill="url(#gm)" />
+    <path d="M33 11L25 15L22 21H27L33 11Z" fill="url(#gd)" />
+    <path d="M14.5 21H27.5L26.5 23.6H15.5L14.5 21Z" fill="url(#gm)" />
+  </g>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M21 29.5L35 23H45.2L52 29.8V39.2L45.2 46H29.5V58H21V29.5ZM29.5 31.2V38H42L44 36V33.2L42 31.2H29.5Z" fill="url(#gm)" />
+  <path d="M21 29.5L35 23H45.2L43.2 26.2H35.5L24.5 31.3V55L21 58V29.5Z" fill="url(#gl)" fill-opacity="0.88" />
+  <path d="M45.2 23L52 29.8V39.2L45.2 46H29.5L32.2 42.6H43.4L48.4 37.6V31.4L43.2 26.2L45.2 23Z" fill="url(#gd)" fill-opacity="0.55" />
+  <path d="M21 58L24.5 55H29.5V58H21Z" fill="url(#gd)" />
+</svg>

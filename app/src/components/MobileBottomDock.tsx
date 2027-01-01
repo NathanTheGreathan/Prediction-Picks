@@ -15,6 +15,7 @@ import { formatChips } from '../engine/bettingEngine';
 import { ALL_LEAGUES } from '../lib/mappers';
 import { DbContest } from '../types/supabase';
 import { League, MainTab } from '../types/wager';
+import { BrandPrismCrown } from './BrandCrownLogo';
 import { LeagueFilterBar, LeagueTabItem } from './LeagueFilterBar';
 
 interface MobileBottomDockProps {
@@ -98,7 +99,7 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               className="w-full bg-[#141519] border-t-2 border-[#D4AF37] px-3.5 h-11 flex items-center justify-between gap-3 text-left transition-[background-color] duration-150 ease-snappy hover:bg-[#1C1E24]"
             >
               <div className="flex items-center gap-2 min-w-0 text-[13px] tabular-nums">
-                <span className="font-bold text-[#F5F6F8]">Bet slip</span>
+                <span className="font-bold text-[#F5F6F8]">Pick slip</span>
                 <span className="text-[#6E727D]" aria-hidden="true">•</span>
                 <span className="font-semibold text-[#E5C158] truncate">
                   {betSlipCount} {betSlipCount === 1 ? 'pick' : 'picks'} · {formatChips(totalSlipStake)}
@@ -176,14 +177,17 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 py-3 border-b border-[#272932] flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-[15px] font-bold text-[#F5F6F8]">
-                  Filters and rules
-                </h2>
-                <p className="text-[12px] text-[#9A9EA8]">
-                  {contest?.name ?? 'Daily tournament'} ·{' '}
-                  {contest && contest.entry_fee_cents > 0 ? 'Paid contest' : 'Free-to-play'}
-                </p>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <BrandPrismCrown className="w-6 h-[18px] shrink-0" />
+                <div className="min-w-0">
+                  <h2 className="text-[15px] font-bold text-[#F5F6F8]">
+                    Filters and rules
+                  </h2>
+                  <p className="text-[12px] text-[#9A9EA8] truncate">
+                    {contest?.name ?? 'Pick Royale'} ·{' '}
+                    {contest && contest.entry_fee_cents > 0 ? 'Paid contest' : 'Free-to-play'}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -205,7 +209,7 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
                   </span>
                 </div>
                 <div className="px-3 py-2 flex justify-between gap-2">
-                  <span className="text-[#9A9EA8]">Static wager sizing</span>
+                  <span className="text-[#9A9EA8]">Static pick sizing</span>
                   <span className="text-[#F5F6F8] font-semibold">
                     {formatChips(contest?.min_wager_chips ?? 1000)} – {formatChips(contest?.max_wager_chips ?? 3000)}
                   </span>
@@ -217,9 +221,9 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
                   </span>
                 </div>
                 <div className="px-3 py-2 flex justify-between gap-2">
-                  <span className="text-[#9A9EA8]">Pricing and hedging</span>
+                  <span className="text-[#9A9EA8]">Pricing and locks</span>
                   <span className="text-[#F5F6F8] font-semibold">
-                    {((contest?.vig_pct ?? 0.024) * 100).toFixed(1)}% vig · No hedging
+                    {((contest?.vig_pct ?? 0.024) * 100).toFixed(1)}% margin · One side per market
                   </span>
                 </div>
                 <div className="px-3 py-2 flex justify-between gap-2">

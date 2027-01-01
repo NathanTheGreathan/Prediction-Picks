@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { BrandCrownLogo } from './BrandCrownLogo';
+import { BrandPrismCrown } from './BrandCrownLogo';
 
 export type AuthModalMode = 'SIGN_IN' | 'SIGN_UP' | 'USERNAME';
 
@@ -128,7 +128,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       >
         <div className="px-4 h-12 border-b border-[#272932] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <BrandCrownLogo className="w-5 h-4 shrink-0" />
+            <BrandPrismCrown className="w-6 h-[18px] shrink-0" />
             <h2
               id="auth-modal-title"
               className="text-[15px] font-bold text-[#F5F6F8]"
@@ -136,8 +136,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {isUsernameSetup
                 ? 'Choose username'
                 : mode === 'SIGN_IN'
-                ? 'Sign in'
-                : 'Create account'}
+                ? 'Sign in to Pick Royale'
+                : 'Join Pick Royale'}
             </h2>
           </div>
           {!isUsernameSetup && (
@@ -293,7 +293,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
 
               <p className="text-[11px] text-center text-[#9A9EA8] leading-snug text-balance">
-                Free-to-play · 20,000 starting chips · Market-fair odds
+                Free-to-play · 20,000 starting chips · Daily sports picks
               </p>
             </form>
           )}

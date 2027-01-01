@@ -160,7 +160,7 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
     <div className="space-y-3">
       {/* 1. Flat Utilitarian Tournament Status Block */}
       <section
-        aria-label="Daily 20K status"
+        aria-label="Pick Royale daily status"
         className="bg-[#141519] border-b lg:border border-[#272932] lg:rounded-md overflow-hidden"
       >
         <div className="p-4 space-y-3">
@@ -177,7 +177,7 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
               </h1>
               <p className="text-[13px] text-[#9A9EA8] leading-snug max-w-[56ch]">
                 {canEnterContest
-                  ? 'Start with 20,000 chips on market-fair odds and compete against the live field.'
+                  ? 'Start with 20,000 chips on live sports lines and compete against the field.'
                   : isSettled
                   ? isFreeToPlay
                     ? `Final stack: ${formatChips(userRow.totalStack)} chips${userRow.player.burnedChips > 0 ? ` (${formatChips(userRow.player.burnedChips)} burned)` : ''}.`
@@ -185,8 +185,8 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
                     ? `In the money: ${formatUsd(userRow.payoutAmount)} with ${formatChips(userRow.totalStack)} chips.`
                     : `Missed top-${PAID_SPOTS} payout bubble${userRow.player.burnedChips > 0 ? ` (${formatChips(userRow.player.burnedChips)} burned)` : ''}.`
                   : isCleared
-                  ? 'Minimum deployment cleared. Static 1k–3k sizing remains open on unstarted games.'
-                  : 'Unbet shortfall below 12,000 burns at final tip-off. Static 1k–3k sizing.'}
+                  ? 'Minimum deployment cleared. Static 1k–3k pick sizing remains open on unstarted games.'
+                  : 'Unused shortfall below 12,000 burns at final tip-off. Static 1k–3k pick sizing.'}
               </p>
             </div>
 
@@ -242,8 +242,8 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
                   {isSettled
                     ? 'Final standings'
                     : openCount > 0
-                    ? 'Browse lines'
-                    : 'View my slip'}
+                    ? 'Browse slate'
+                    : 'View my slips'}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </button>
@@ -415,7 +415,7 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
 
       {/* 3. Mobile Anonymous Tape Preview */}
       <section
-        aria-label="Anonymous live bet feed preview"
+        aria-label="Ticker tape preview"
         className="lg:hidden bg-[#141519] border-y border-[#272932] overflow-hidden"
       >
         <div className="px-3.5 py-2.5 border-b border-[#272932] flex items-center justify-between gap-2">
@@ -454,7 +454,7 @@ export const RoyaleHubView: React.FC<RoyaleHubViewProps> = ({
         <div className="divide-y divide-[#272932]">
           {liveFeed.length === 0 ? (
             <div className="px-3.5 py-6 text-center text-[12px] text-[#9A9EA8]">
-              Anonymous order flow appears here as wagers are placed.
+              Anonymous flow appears here as picks are locked.
             </div>
           ) : (
             liveFeed.slice(0, 4).map((entry) => (

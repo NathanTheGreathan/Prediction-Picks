@@ -981,7 +981,7 @@ export default function App() {
         (p) => getMarketKey(p.gameId, p.market) === mKey
       );
       if (alreadyPlaced) {
-        showFeedback('Anti-hedging rule: this market is already locked.', 'warning');
+        showFeedback('Market locked: you already have an active pick on this market.', 'warning');
         return;
       }
 
@@ -1076,14 +1076,14 @@ export default function App() {
 
   const handlePlaceWagers = useCallback(async () => {
     if (!entry || !contest) {
-      setSlipSubmitError('Sign in and enter today’s contest before placing wagers.');
+      setSlipSubmitError('Sign in and enter today’s contest before locking picks.');
       return;
     }
 
     setSlipSubmitError(null);
     const validation = validateBetSlip(betSlip, boardLockedPicks, games, userAvailableChips);
     if (!validation.valid) {
-      setSlipSubmitError(validation.error ?? 'Unable to place wager.');
+      setSlipSubmitError(validation.error ?? 'Unable to lock pick.');
       return;
     }
 
@@ -1111,7 +1111,7 @@ export default function App() {
           if (code === 'ODDS_CHANGED' || code === 'LINE_CHANGED') {
             shouldRefreshBoard = true;
             firstError =
-              firstError ?? 'Odds or line moved — review the updated price and confirm again.';
+              firstError ?? 'Line or price moved — review the updated pick and confirm again.';
             remainingItems.push({ ...item, oddsUpdated: true, idempotencyKey: makeUuid() });
           } else {
             firstError = firstError ?? error.message;
@@ -1215,8 +1215,8 @@ export default function App() {
       if (placedLabels.length > 0) {
         showFeedback(
           placedLabels.length === 1
-            ? `Final: ${placedLabels[0]}`
-            : `Placed ${placedLabels.length} wagers`,
+            ? `Locked: ${placedLabels[0]}`
+            : `Locked ${placedLabels.length} picks`,
           'success'
         );
         fetchLeaderboard(contest.id);
@@ -1468,20 +1468,20 @@ export default function App() {
             aria-label="Desk status and live order flow"
             className="hidden lg:flex flex-col gap-3 sticky top-[92px] pb-10"
           >
-            {/* Active Bet Slip Card */}
+            {/* Active Pick Slip Card */}
             {betSlip.length > 0 && (
               <div className="bg-[#141519] border border-[#D4AF37] rounded-md p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#F5F6F8]">
                     <Receipt className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
-                    <span>Bet slip</span>
+                    <span>Pick slip</span>
                   </span>
                   <span className="text-[12px] font-semibold text-[#E5C158] tabular-nums">
                     {betSlip.length} {betSlip.length === 1 ? 'pick' : 'picks'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[12px] tabular-nums text-[#9A9EA8]">
-                  <span>Total stake</span>
+                  <span>Total chips</span>
                   <strong className="text-[#F5F6F8]">
                     {formatChips(slipValidation.totalSlipStake)} chips
                   </strong>
@@ -1491,7 +1491,7 @@ export default function App() {
                   onClick={handleOpenSlipDrawer}
                   className="w-full h-9 rounded-md bg-[#D4AF37] hover:bg-[#E5C158] text-[#0B0C0E] font-bold text-[12px] transition-[background-color] duration-150 ease-snappy"
                 >
-                  Review and place wager
+                  Review and lock picks
                 </button>
               </div>
             )}
@@ -1578,7 +1578,7 @@ export default function App() {
                 <div className="divide-y divide-[#272932] max-h-[380px] overflow-y-auto">
                   {liveFeed.length === 0 ? (
                     <div className="px-3.5 py-6 text-center text-[12px] text-[#9A9EA8]">
-                      Order flow appears here as wagers are placed.
+                      Live flow appears here as picks are locked.
                     </div>
                   ) : (
                     liveFeed.slice(0, 8).map((feedItem) => (
